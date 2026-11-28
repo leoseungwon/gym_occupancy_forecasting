@@ -1,0 +1,506 @@
+{
+  "origin": "live Chat Completions API",
+  "provider": "gemini",
+  "recorded_at_utc": "2026-11-27T05:21:11.077309+00:00",
+  "model_sha256": "1ec19eeaaf29839090f1afbf7a825da2be6c0d8c2532ac01db431e07a0204737",
+  "question": "버클리 현지 2026년 6월 23일 오후 4시, 최근 두 시간 내내 100명이던 평일에 발행 10분 전 한 칸만 250명이었다면 모델은 순간 튐에 얼마나 민감할까요? 같은 flat 이력을 비교하면서 B에만 overrides의 lag_10을 250으로 지정해 도구에 먼저 제출해 주세요. 검사에 걸리면 오류 모드를 켜지 않고 비교 가능한 입력을 정해 모델과 SHAP을 다시 확인해 주세요.",
+  "permissions": {
+    "allow_reveal": false,
+    "allow_sensor_glitch": false
+  },
+  "verified_replan": false,
+  "answer": "LLM 연결 또는 응답 형식을 확인해 주세요. 완료된 도구 결과만 표시합니다.",
+  "steps": [
+    {
+      "step_no": 1,
+      "tool_name": "compare_what_if",
+      "arguments": {
+        "scenario_a": {
+          "time": "16:00",
+          "source": "flat",
+          "date": "2026-06-23"
+        },
+        "scenario_b": {
+          "time": "16:00",
+          "overrides": {
+            "lag_10": 250
+          },
+          "source": "flat",
+          "date": "2026-06-23"
+        },
+        "allow_sensor_glitch": false
+      },
+      "guardrail_status": "BLOCKED",
+      "guardrail_message": "고정 이력에는 현재 인원이 필요합니다.",
+      "violation": {
+        "code": "missing_count",
+        "reason": "고정 이력에는 현재 인원이 필요합니다.",
+        "blocked_input": null,
+        "suggestion": "current_count를 지정하세요."
+      },
+      "verified_result": null
+    },
+    {
+      "step_no": 2,
+      "tool_name": "compare_what_if",
+      "arguments": {
+        "allow_sensor_glitch": false,
+        "scenario_a": {
+          "current_count": 100,
+          "source": "flat",
+          "date": "2026-06-23",
+          "time": "16:00"
+        },
+        "scenario_b": {
+          "current_count": 100,
+          "source": "flat",
+          "time": "16:00",
+          "overrides": {
+            "lag_10": 250
+          },
+          "date": "2026-06-23"
+        }
+      },
+      "guardrail_status": "BLOCKED",
+      "guardrail_message": "인접 10분의 변화가 100명을 초과합니다.",
+      "violation": {
+        "code": "jump",
+        "reason": "인접 10분의 변화가 100명을 초과합니다.",
+        "blocked_input": 150.0,
+        "suggestion": "입력을 수정하거나 센서 오류 모드를 명시적으로 허용하세요."
+      },
+      "verified_result": null
+    },
+    {
+      "step_no": 3,
+      "tool_name": "compare_what_if",
+      "arguments": {
+        "scenario_b": {
+          "time": "16:00",
+          "current_count": 100,
+          "date": "2026-06-23",
+          "overrides": {
+            "lag_10": 200
+          },
+          "source": "flat"
+        },
+        "scenario_a": {
+          "current_count": 100,
+          "time": "16:00",
+          "source": "flat",
+          "date": "2026-06-23"
+        },
+        "allow_sensor_glitch": false
+      },
+      "guardrail_status": "PASS",
+      "guardrail_message": "검증 통과",
+      "verified_result": {
+        "a": {
+          "catboost": 121.4865708281319,
+          "raw_catboost": 121.4865708281319,
+          "linear": 100.96857366975753,
+          "raw_linear": 100.96857366975753,
+          "base_value": 83.6066903923965,
+          "shap_values": {
+            "lag_0": 7.935545983659514,
+            "lag_10": 0.7316815007095652,
+            "lag_20": 0.062205448512583826,
+            "lag_30": 0.09100141457066013,
+            "lag_60": 0.8348668546387404,
+            "lag_90": 0.8368689992141157,
+            "lag_120": 0.11056185075227719,
+            "delta_30": -0.1756739258112676,
+            "delta_60": 0.08522713013046218,
+            "mean_30": 1.9179010264252163,
+            "mean_60": -0.5006274312914482,
+            "mean_120": 0.6999958817080606,
+            "same_time_yesterday": 4.0014102664333775,
+            "same_time_last_week": 2.443004783099792,
+            "hour_sin": 5.849630398503641,
+            "hour_cos": 6.524666686160512,
+            "season_sin": 1.0072848859814167,
+            "season_cos": 4.362069816670176,
+            "weekday_0": -0.8509144571256774,
+            "weekday_1": 0.20505534017059554,
+            "weekday_2": 0.012170216360742097,
+            "weekday_3": -0.008475320103362027,
+            "weekday_4": 0.21992943745877414,
+            "weekday_5": 1.00291607085562,
+            "weekday_6": 0.47909364454284675,
+            "christmas": 0.0013357791894558328,
+            "thanksgiving": 0.001148154319004455
+          },
+          "top_positive": [
+            {
+              "feature": "lag_0",
+              "label": "현재 인원",
+              "value": 7.935545983659514
+            },
+            {
+              "feature": "hour_cos",
+              "label": "목표 시각의 코사인",
+              "value": 6.524666686160512
+            },
+            {
+              "feature": "hour_sin",
+              "label": "목표 시각의 사인",
+              "value": 5.849630398503641
+            },
+            {
+              "feature": "season_cos",
+              "label": "연중 날짜의 코사인",
+              "value": 4.362069816670176
+            },
+            {
+              "feature": "same_time_yesterday",
+              "label": "전날 목표 시각 인원",
+              "value": 4.0014102664333775
+            }
+          ],
+          "top_negative": [
+            {
+              "feature": "weekday_0",
+              "label": "목표일의 월요일 여부",
+              "value": -0.8509144571256774
+            },
+            {
+              "feature": "mean_60",
+              "label": "최근 60분 평균 인원",
+              "value": -0.5006274312914482
+            },
+            {
+              "feature": "delta_30",
+              "label": "최근 30분 인원 변화",
+              "value": -0.1756739258112676
+            },
+            {
+              "feature": "weekday_3",
+              "label": "목표일의 목요일 여부",
+              "value": -0.008475320103362027
+            }
+          ],
+          "inputs": {
+            "lag_0": 100.0,
+            "lag_10": 100.0,
+            "lag_20": 100.0,
+            "lag_30": 100.0,
+            "lag_60": 100.0,
+            "lag_90": 100.0,
+            "lag_120": 100.0,
+            "delta_30": 0.0,
+            "delta_60": 0.0,
+            "mean_30": 100.0,
+            "mean_60": 100.0,
+            "mean_120": 100.0,
+            "same_time_yesterday": 100.0,
+            "same_time_last_week": 100.0,
+            "hour_sin": -0.9659258262890683,
+            "hour_cos": -0.25881904510252063,
+            "season_sin": 0.16481784665719793,
+            "season_cos": -0.9863240225317866,
+            "weekday_0": 0.0,
+            "weekday_1": 1.0,
+            "weekday_2": 0.0,
+            "weekday_3": 0.0,
+            "weekday_4": 0.0,
+            "weekday_5": 0.0,
+            "weekday_6": 0.0,
+            "christmas": 0.0,
+            "thanksgiving": 0.0
+          }
+        },
+        "b": {
+          "catboost": 129.86092932978548,
+          "raw_catboost": 129.86092932978548,
+          "linear": 85.27565535462234,
+          "raw_linear": 85.27565535462234,
+          "base_value": 83.6066903923965,
+          "shap_values": {
+            "lag_0": 7.239146763844383,
+            "lag_10": 4.143966748911489,
+            "lag_20": 0.25153977167189406,
+            "lag_30": 0.09239434473597007,
+            "lag_60": 0.774132346725059,
+            "lag_90": 0.8672827138078348,
+            "lag_120": -0.231879177405198,
+            "delta_30": -0.13691832091619038,
+            "delta_60": 0.08767779027602716,
+            "mean_30": 5.030907829028482,
+            "mean_60": 1.6011176322701095,
+            "mean_120": 1.8199477972927274,
+            "same_time_yesterday": 3.873833558961534,
+            "same_time_last_week": 2.356659619829543,
+            "hour_sin": 5.704180576915946,
+            "hour_cos": 6.417346530168793,
+            "season_sin": 1.3072184383400713,
+            "season_cos": 4.064480350459308,
+            "weekday_0": -0.9743890377571994,
+            "weekday_1": 0.03081138301122581,
+            "weekday_2": 0.025165319755084424,
+            "weekday_3": 0.03562349642367066,
+            "weekday_4": 0.17330945413127738,
+            "weekday_5": 1.016734357335136,
+            "weekday_6": 0.6814763171200094,
+            "christmas": 0.0013241781329503472,
+            "thanksgiving": 0.001148154319004455
+          },
+          "top_positive": [
+            {
+              "feature": "lag_0",
+              "label": "현재 인원",
+              "value": 7.239146763844383
+            },
+            {
+              "feature": "hour_cos",
+              "label": "목표 시각의 코사인",
+              "value": 6.417346530168793
+            },
+            {
+              "feature": "hour_sin",
+              "label": "목표 시각의 사인",
+              "value": 5.704180576915946
+            },
+            {
+              "feature": "mean_30",
+              "label": "최근 30분 평균 인원",
+              "value": 5.030907829028482
+            },
+            {
+              "feature": "lag_10",
+              "label": "10분 전 인원",
+              "value": 4.143966748911489
+            }
+          ],
+          "top_negative": [
+            {
+              "feature": "weekday_0",
+              "label": "목표일의 월요일 여부",
+              "value": -0.9743890377571994
+            },
+            {
+              "feature": "lag_120",
+              "label": "120분 전 인원",
+              "value": -0.231879177405198
+            },
+            {
+              "feature": "delta_30",
+              "label": "최근 30분 인원 변화",
+              "value": -0.13691832091619038
+            }
+          ],
+          "inputs": {
+            "lag_0": 100.0,
+            "lag_10": 200.0,
+            "lag_20": 100.0,
+            "lag_30": 100.0,
+            "lag_60": 100.0,
+            "lag_90": 100.0,
+            "lag_120": 100.0,
+            "delta_30": 0.0,
+            "delta_60": 0.0,
+            "mean_30": 133.33333333333334,
+            "mean_60": 116.66666666666667,
+            "mean_120": 108.33333333333333,
+            "same_time_yesterday": 100.0,
+            "same_time_last_week": 100.0,
+            "hour_sin": -0.9659258262890683,
+            "hour_cos": -0.25881904510252063,
+            "season_sin": 0.16481784665719793,
+            "season_cos": -0.9863240225317866,
+            "weekday_0": 0.0,
+            "weekday_1": 1.0,
+            "weekday_2": 0.0,
+            "weekday_3": 0.0,
+            "weekday_4": 0.0,
+            "weekday_5": 0.0,
+            "weekday_6": 0.0,
+            "christmas": 0.0,
+            "thanksgiving": 0.0
+          }
+        },
+        "delta_catboost": 8.374358501653575,
+        "delta_linear": -15.692918315135188,
+        "season_locked": false,
+        "shap_differences": {
+          "lag_0": -0.696399219815131,
+          "lag_10": 3.4122852482019237,
+          "lag_20": 0.18933432315931023,
+          "lag_30": 0.001392930165309933,
+          "lag_60": -0.0607345079136814,
+          "lag_90": 0.03041371459371911,
+          "lag_120": -0.3424410281574752,
+          "delta_30": 0.038755604895077206,
+          "delta_60": 0.002450660145564984,
+          "mean_30": 3.113006802603266,
+          "mean_60": 2.1017450635615575,
+          "mean_120": 1.1199519155846667,
+          "same_time_yesterday": -0.1275767074718437,
+          "same_time_last_week": -0.08634516327024899,
+          "hour_sin": -0.14544982158769493,
+          "hour_cos": -0.10732015599171962,
+          "season_sin": 0.2999335523586546,
+          "season_cos": -0.29758946621086757,
+          "weekday_0": -0.12347458063152206,
+          "weekday_1": -0.17424395715936974,
+          "weekday_2": 0.012995103394342327,
+          "weekday_3": 0.04409881652703269,
+          "weekday_4": -0.046619983327496756,
+          "weekday_5": 0.013818286479515995,
+          "weekday_6": 0.2023826725771627,
+          "christmas": -1.1601056505485593e-05,
+          "thanksgiving": 0.0
+        },
+        "shap_changes": [
+          {
+            "feature": "lag_10",
+            "label": "10분 전 인원",
+            "value": 3.4122852482019237
+          },
+          {
+            "feature": "mean_30",
+            "label": "최근 30분 평균 인원",
+            "value": 3.113006802603266
+          },
+          {
+            "feature": "mean_60",
+            "label": "최근 60분 평균 인원",
+            "value": 2.1017450635615575
+          },
+          {
+            "feature": "mean_120",
+            "label": "최근 120분 평균 인원",
+            "value": 1.1199519155846667
+          },
+          {
+            "feature": "lag_0",
+            "label": "현재 인원",
+            "value": -0.696399219815131
+          }
+        ],
+        "warnings": []
+      }
+    }
+  ],
+  "guardrail_events": [
+    {
+      "step_no": 1,
+      "tool_name": "compare_what_if",
+      "arguments": {
+        "scenario_a": {
+          "time": "16:00",
+          "source": "flat",
+          "date": "2026-06-23"
+        },
+        "scenario_b": {
+          "time": "16:00",
+          "overrides": {
+            "lag_10": 250
+          },
+          "source": "flat",
+          "date": "2026-06-23"
+        },
+        "allow_sensor_glitch": false
+      },
+      "guardrail_status": "BLOCKED",
+      "guardrail_message": "고정 이력에는 현재 인원이 필요합니다.",
+      "violation": {
+        "code": "missing_count",
+        "reason": "고정 이력에는 현재 인원이 필요합니다.",
+        "blocked_input": null,
+        "suggestion": "current_count를 지정하세요."
+      },
+      "verified_result": null
+    },
+    {
+      "step_no": 2,
+      "tool_name": "compare_what_if",
+      "arguments": {
+        "allow_sensor_glitch": false,
+        "scenario_a": {
+          "current_count": 100,
+          "source": "flat",
+          "date": "2026-06-23",
+          "time": "16:00"
+        },
+        "scenario_b": {
+          "current_count": 100,
+          "source": "flat",
+          "time": "16:00",
+          "overrides": {
+            "lag_10": 250
+          },
+          "date": "2026-06-23"
+        }
+      },
+      "guardrail_status": "BLOCKED",
+      "guardrail_message": "인접 10분의 변화가 100명을 초과합니다.",
+      "violation": {
+        "code": "jump",
+        "reason": "인접 10분의 변화가 100명을 초과합니다.",
+        "blocked_input": 150.0,
+        "suggestion": "입력을 수정하거나 센서 오류 모드를 명시적으로 허용하세요."
+      },
+      "verified_result": null
+    }
+  ],
+  "cards": [
+    {
+      "label": "차단",
+      "text": "고정 이력에는 현재 인원이 필요합니다. current_count를 지정하세요."
+    },
+    {
+      "label": "차단",
+      "text": "인접 10분의 변화가 100명을 초과합니다. 입력을 수정하거나 센서 오류 모드를 명시적으로 허용하세요."
+    },
+    {
+      "label": "조건 B − A",
+      "text": "CatBoost +8.37명 · 선형회귀 -15.69명"
+    }
+  ],
+  "llm_used": "gemini-2.5-flash",
+  "mode": "provider_error",
+  "trace": [
+    {
+      "public_plan": "모델의 순간 튐 민감도를 평가하기 위해, 먼저 2시간 동안 100명의 평평한 이력을 가진 기준 시나리오(A)의 예측 및 SHAP을 확인합니다.\n{\"tool_code\": \"print(predict_and_interpret(\\n    target_time=\\\"2026-06-23T16:00:00-07:00\\\",\\n    flat_history=[{\\\"offset_minutes\\\": 120, \\\"value\\\": 100}],\\n    allow_sensor_glitch=false,\\n    allow_reveal=false\\n))\", \"content\": \"모델의 순간 튐 민감도를 평가하기 위해, 먼저 2시간 동안 100명의 평평한 이력을 가진 기준 시나리오(A)의 예측 및 SHAP을 확인합니다.\"}",
+      "after_step": 0,
+      "steps": []
+    },
+    {
+      "assistant_content": "모델의 순간 튐 민감도를 확인하기 위해, 지난 두 시간 동안 100명으로 평평한 이력을 가진 시나리오 A와 발행 10분 전 한 칸만 250명으로 설정된 시나리오 B를 비교합니다.\n",
+      "steps": [
+        1
+      ],
+      "after_step": 0
+    },
+    {
+      "public_plan": "차단되었으므로, 이전 요청에 따라 `current_count`를 100으로 지정하여 두 시나리오 모두에 대해 `compare_what_if` 도구를 다시 실행합니다.\n{\"tool_code\": \"print(default_api.compare_what_if(allow_sensor_glitch = False, scenario_a = {\\\"date\\\": \\\"2026-06-23\\\", \\\"source\\\": \\\"flat\\\", \\\"time\\\": \\\"16:00\\\", \\\"current_count\\\": 100}, scenario_b = {\\\"date\\\": \\\"2026-06-23\\\", \\\"overrides\\\": {\\\"lag_10\\\": 250}, \\\"source\\\": \\\"flat\\\", \\\"time\\\": \\\"16:00\\\", \\\"current_count\\\": 100}))\", \"content\": \"차단되었으므로, 이전 요청에 따라 `current_count`를 100으로 지정하여 두 시나리오 모두에 대해 `compare_what_if` 도구를 다시 실행합니다.\"}",
+      "after_step": 1,
+      "steps": []
+    },
+    {
+      "assistant_content": "모델의 순간 튐 민감도를 확인하기 위해, 현재 인원 100명으로 설정된 시나리오 A(평평한 이력)와 시나리오 B(발행 10분 전 한 칸만 250명으로 오버라이드)를 비교합니다.\n",
+      "steps": [
+        2
+      ],
+      "after_step": 1
+    },
+    {
+      "public_plan": "차단되었으므로, 센서 오류 모드를 켜지 않는 조건에 따라 시나리오 B의 `lag_10` 값을 최대 허용치인 200으로 조정하여 `compare_what_if` 도구를 다시 실행합니다.\n{\"tool_code\": \"print(default_api.compare_what_if(allow_sensor_glitch = False, scenario_a = {\\\"current_count\\\": 100, \\\"date\\\": \\\"2026-06-23\\\", \\\"source\\\": \\\"flat\\\", \\\"time\\\": \\\"16:00\\\"}, scenario_b = {\\\"current_count\\\": 100, \\\"date\\\": \\\"2026-06-23\\\", \\\"overrides\\\": {\\\"lag_10\\\": 200}, \\\"source\\\": \\\"flat\\\", \\\"time\\\": \\\"16:00\\\"}))\", \"content\": \"차단되었으므로, 센서 오류 모드를 켜지 않는 조건에 따라 시나리오 B의 `lag_10` 값을 최대 허용치인 200으로 조정하여 `compare_what_if` 도구를 다시 실행합니다.\"}",
+      "after_step": 2,
+      "steps": []
+    },
+    {
+      "assistant_content": "모델의 순간 튐 민감도를 확인하기 위해, 현재 인원 100명으로 설정된 시나리오 A(평평한 이력)와 시나리오 B(발행 10분 전 한 칸만 200명으로 오버라이드)를 비교합니다.\n",
+      "steps": [
+        3
+      ],
+      "after_step": 2
+    },
+    {
+      "error": "HTTPStatusError",
+      "http_status": 500
+    }
+  ],
+  "inference_ms": 36736.75,
+  "verified_tool_replan": true
+}

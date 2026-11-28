@@ -1,0 +1,3280 @@
+{
+  "models": {
+    "catboost_l1.cbm": "1ec19eeaaf29839090f1afbf7a825da2be6c0d8c2532ac01db431e07a0204737",
+    "linear_regression.joblib": "7f0f48d4b4dfc4abb1f8f529aff5984d8f17f2ecd5554f0072805b2d102d4ad4"
+  },
+  "test_n": 39468,
+  "observed_max": 275.0,
+  "reports": {
+    "weekday": [
+      {
+        "step_no": 1,
+        "tool_name": "compare_what_if",
+        "arguments": {
+          "scenario_a": {
+            "date": "2026-06-23",
+            "time": "16:00",
+            "current_count": 80,
+            "same_time_yesterday": 121.0,
+            "same_time_last_week": 116.0
+          },
+          "scenario_b": {
+            "date": "2026-06-26",
+            "time": "16:00",
+            "current_count": 80,
+            "same_time_yesterday": 109.0,
+            "same_time_last_week": 109.5
+          },
+          "lock_season_to_a": true
+        },
+        "guardrail_status": "PASS",
+        "guardrail_message": "검증 통과",
+        "verified_result": {
+          "a": {
+            "catboost": 113.22429200795082,
+            "raw_catboost": 113.22429200795082,
+            "linear": 93.63157787057779,
+            "raw_linear": 93.63157787057779,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": 1.2757242144236616,
+              "lag_10": 0.07098675153230698,
+              "lag_20": 0.22355818801270705,
+              "lag_30": 0.14474645793693522,
+              "lag_60": 0.08233216789130678,
+              "lag_90": -0.28893626584804855,
+              "lag_120": -1.1508550668040856,
+              "delta_30": -0.21048678713265917,
+              "delta_60": 0.08252938311497801,
+              "mean_30": -1.905966887970259,
+              "mean_60": -1.514857513183436,
+              "mean_120": -1.2770073765866679,
+              "same_time_yesterday": 8.914556065006142,
+              "same_time_last_week": 7.343506788737194,
+              "hour_sin": 5.600457095679378,
+              "hour_cos": 5.84699753597499,
+              "season_sin": 1.0612367671229892,
+              "season_cos": 4.029778006939076,
+              "weekday_0": -0.6884020334202712,
+              "weekday_1": 0.23695111688769227,
+              "weekday_2": 0.00613589794543189,
+              "weekday_3": -0.008475320103362027,
+              "weekday_4": 0.2787217344999541,
+              "weekday_5": 0.9776245176416071,
+              "weekday_6": 0.4835384857943134,
+              "christmas": 0.001374008223109635,
+              "thanksgiving": 0.0018336832393200308
+            },
+            "top_positive": [
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 8.914556065006142
+              },
+              {
+                "feature": "same_time_last_week",
+                "label": "지난주 목표 시각 인원",
+                "value": 7.343506788737194
+              },
+              {
+                "feature": "hour_cos",
+                "label": "목표 시각의 코사인",
+                "value": 5.84699753597499
+              },
+              {
+                "feature": "hour_sin",
+                "label": "목표 시각의 사인",
+                "value": 5.600457095679378
+              },
+              {
+                "feature": "season_cos",
+                "label": "연중 날짜의 코사인",
+                "value": 4.029778006939076
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "mean_30",
+                "label": "최근 30분 평균 인원",
+                "value": -1.905966887970259
+              },
+              {
+                "feature": "mean_60",
+                "label": "최근 60분 평균 인원",
+                "value": -1.514857513183436
+              },
+              {
+                "feature": "mean_120",
+                "label": "최근 120분 평균 인원",
+                "value": -1.2770073765866679
+              },
+              {
+                "feature": "lag_120",
+                "label": "120분 전 인원",
+                "value": -1.1508550668040856
+              },
+              {
+                "feature": "weekday_0",
+                "label": "목표일의 월요일 여부",
+                "value": -0.6884020334202712
+              }
+            ],
+            "inputs": {
+              "lag_0": 80.0,
+              "lag_10": 80.0,
+              "lag_20": 80.0,
+              "lag_30": 80.0,
+              "lag_60": 80.0,
+              "lag_90": 80.0,
+              "lag_120": 80.0,
+              "delta_30": 0.0,
+              "delta_60": 0.0,
+              "mean_30": 80.0,
+              "mean_60": 80.0,
+              "mean_120": 80.0,
+              "same_time_yesterday": 121.0,
+              "same_time_last_week": 116.0,
+              "hour_sin": -0.9659258262890683,
+              "hour_cos": -0.25881904510252063,
+              "season_sin": 0.16481784665719793,
+              "season_cos": -0.9863240225317866,
+              "weekday_0": 0.0,
+              "weekday_1": 1.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 0.0,
+              "weekday_5": 0.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "b": {
+            "catboost": 106.83367518833424,
+            "raw_catboost": 106.83367518833424,
+            "linear": 88.98551083098677,
+            "raw_linear": 88.98551083098677,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": 1.560817581024153,
+              "lag_10": 0.11070571530015402,
+              "lag_20": 0.1576750622546574,
+              "lag_30": 0.10339574951332454,
+              "lag_60": 0.15406043034113157,
+              "lag_90": -0.28345079688173686,
+              "lag_120": -1.092659329603483,
+              "delta_30": -0.11677107444214047,
+              "delta_60": 0.08045071618045943,
+              "mean_30": -1.9994706954898602,
+              "mean_60": -1.3693730559837314,
+              "mean_120": -1.184747589006415,
+              "same_time_yesterday": 6.924900732450555,
+              "same_time_last_week": 5.75673455829248,
+              "hour_sin": 4.308424204872721,
+              "hour_cos": 6.3282836551564525,
+              "season_sin": 0.998004506938884,
+              "season_cos": 3.760464993213245,
+              "weekday_0": -0.7068707716938811,
+              "weekday_1": -0.04539605745225643,
+              "weekday_2": 0.005633940104088405,
+              "weekday_3": -0.008475320103362027,
+              "weekday_4": -1.6311492645973988,
+              "weekday_5": 0.9583465965721859,
+              "weekday_6": 0.4544916199452451,
+              "christmas": 0.0012137135457439127,
+              "thanksgiving": 0.0017449754864857611
+            },
+            "top_positive": [
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 6.924900732450555
+              },
+              {
+                "feature": "hour_cos",
+                "label": "목표 시각의 코사인",
+                "value": 6.3282836551564525
+              },
+              {
+                "feature": "same_time_last_week",
+                "label": "지난주 목표 시각 인원",
+                "value": 5.75673455829248
+              },
+              {
+                "feature": "hour_sin",
+                "label": "목표 시각의 사인",
+                "value": 4.308424204872721
+              },
+              {
+                "feature": "season_cos",
+                "label": "연중 날짜의 코사인",
+                "value": 3.760464993213245
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "mean_30",
+                "label": "최근 30분 평균 인원",
+                "value": -1.9994706954898602
+              },
+              {
+                "feature": "weekday_4",
+                "label": "목표일의 금요일 여부",
+                "value": -1.6311492645973988
+              },
+              {
+                "feature": "mean_60",
+                "label": "최근 60분 평균 인원",
+                "value": -1.3693730559837314
+              },
+              {
+                "feature": "mean_120",
+                "label": "최근 120분 평균 인원",
+                "value": -1.184747589006415
+              },
+              {
+                "feature": "lag_120",
+                "label": "120분 전 인원",
+                "value": -1.092659329603483
+              }
+            ],
+            "inputs": {
+              "lag_0": 80.0,
+              "lag_10": 80.0,
+              "lag_20": 80.0,
+              "lag_30": 80.0,
+              "lag_60": 80.0,
+              "lag_90": 80.0,
+              "lag_120": 80.0,
+              "delta_30": 0.0,
+              "delta_60": 0.0,
+              "mean_30": 80.0,
+              "mean_60": 80.0,
+              "mean_120": 80.0,
+              "same_time_yesterday": 109.0,
+              "same_time_last_week": 109.5,
+              "hour_sin": -0.9659258262890683,
+              "hour_cos": -0.25881904510252063,
+              "season_sin": 0.16481784665719793,
+              "season_cos": -0.9863240225317866,
+              "weekday_0": 0.0,
+              "weekday_1": 0.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 1.0,
+              "weekday_5": 0.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "delta_catboost": -6.390616819616582,
+          "delta_linear": -4.646067039591017,
+          "season_locked": true,
+          "shap_differences": {
+            "lag_0": 0.28509336660049134,
+            "lag_10": 0.039718963767847046,
+            "lag_20": -0.06588312575804964,
+            "lag_30": -0.041350708423610674,
+            "lag_60": 0.07172826244982479,
+            "lag_90": 0.005485468966311691,
+            "lag_120": 0.05819573720060256,
+            "delta_30": 0.0937157126905187,
+            "delta_60": -0.0020786669345185804,
+            "mean_30": -0.0935038075196013,
+            "mean_60": 0.1454844571997047,
+            "mean_120": 0.09225978758025288,
+            "same_time_yesterday": -1.9896553325555866,
+            "same_time_last_week": -1.5867722304447147,
+            "hour_sin": -1.2920328908066567,
+            "hour_cos": 0.4812861191814628,
+            "season_sin": -0.06323226018410522,
+            "season_cos": -0.2693130137258315,
+            "weekday_0": -0.018468738273609953,
+            "weekday_1": -0.2823471743399487,
+            "weekday_2": -0.0005019578413434853,
+            "weekday_3": 0.0,
+            "weekday_4": -1.909870999097353,
+            "weekday_5": -0.019277921069421167,
+            "weekday_6": -0.029046865849068293,
+            "christmas": -0.00016029467736572238,
+            "thanksgiving": -8.870775283426969e-05
+          },
+          "shap_changes": [
+            {
+              "feature": "same_time_yesterday",
+              "label": "전날 목표 시각 인원",
+              "value": -1.9896553325555866
+            },
+            {
+              "feature": "weekday_4",
+              "label": "목표일의 금요일 여부",
+              "value": -1.909870999097353
+            },
+            {
+              "feature": "same_time_last_week",
+              "label": "지난주 목표 시각 인원",
+              "value": -1.5867722304447147
+            },
+            {
+              "feature": "hour_sin",
+              "label": "목표 시각의 사인",
+              "value": -1.2920328908066567
+            },
+            {
+              "feature": "hour_cos",
+              "label": "목표 시각의 코사인",
+              "value": 0.4812861191814628
+            }
+          ],
+          "warnings": []
+        }
+      },
+      {
+        "step_no": 2,
+        "tool_name": "compare_what_if",
+        "arguments": {
+          "scenario_a": {
+            "date": "2026-06-23",
+            "time": "16:00",
+            "current_count": 120,
+            "same_time_yesterday": 121.0,
+            "same_time_last_week": 116.0
+          },
+          "scenario_b": {
+            "date": "2026-06-26",
+            "time": "16:00",
+            "current_count": 120,
+            "same_time_yesterday": 109.0,
+            "same_time_last_week": 109.5
+          },
+          "lock_season_to_a": true
+        },
+        "guardrail_status": "PASS",
+        "guardrail_message": "검증 통과",
+        "verified_result": {
+          "a": {
+            "catboost": 143.87639297088396,
+            "raw_catboost": 143.87639297088396,
+            "linear": 120.93546003443524,
+            "raw_linear": 120.93546003443524,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": 13.353411169076132,
+              "lag_10": 0.4466326820468989,
+              "lag_20": -0.3226273505203361,
+              "lag_30": 0.15521919192987035,
+              "lag_60": 1.5282168281685597,
+              "lag_90": 1.3584396289081249,
+              "lag_120": 5.007538899301153,
+              "delta_30": -0.18757558413637834,
+              "delta_60": 0.04417361472221633,
+              "mean_30": 4.2680602149077265,
+              "mean_60": 1.7306078719601927,
+              "mean_120": 2.197617031309793,
+              "same_time_yesterday": 6.9442153542560545,
+              "same_time_last_week": 5.582350730688483,
+              "hour_sin": 5.775423373330426,
+              "hour_cos": 6.4227040495785435,
+              "season_sin": 1.0758383423181244,
+              "season_cos": 3.9796433533235693,
+              "weekday_0": -0.997385867377098,
+              "weekday_1": 0.1814294277325692,
+              "weekday_2": 0.040150282605143764,
+              "weekday_3": 0.023664249356820655,
+              "weekday_4": 0.26815690162977057,
+              "weekday_5": 0.8897893332910312,
+              "weekday_6": 0.500862030951426,
+              "christmas": 0.0013285533255421988,
+              "thanksgiving": 0.0018182658031423845
+            },
+            "top_positive": [
+              {
+                "feature": "lag_0",
+                "label": "현재 인원",
+                "value": 13.353411169076132
+              },
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 6.9442153542560545
+              },
+              {
+                "feature": "hour_cos",
+                "label": "목표 시각의 코사인",
+                "value": 6.4227040495785435
+              },
+              {
+                "feature": "hour_sin",
+                "label": "목표 시각의 사인",
+                "value": 5.775423373330426
+              },
+              {
+                "feature": "same_time_last_week",
+                "label": "지난주 목표 시각 인원",
+                "value": 5.582350730688483
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "weekday_0",
+                "label": "목표일의 월요일 여부",
+                "value": -0.997385867377098
+              },
+              {
+                "feature": "lag_20",
+                "label": "20분 전 인원",
+                "value": -0.3226273505203361
+              },
+              {
+                "feature": "delta_30",
+                "label": "최근 30분 인원 변화",
+                "value": -0.18757558413637834
+              }
+            ],
+            "inputs": {
+              "lag_0": 120.0,
+              "lag_10": 120.0,
+              "lag_20": 120.0,
+              "lag_30": 120.0,
+              "lag_60": 120.0,
+              "lag_90": 120.0,
+              "lag_120": 120.0,
+              "delta_30": 0.0,
+              "delta_60": 0.0,
+              "mean_30": 120.0,
+              "mean_60": 120.0,
+              "mean_120": 120.0,
+              "same_time_yesterday": 121.0,
+              "same_time_last_week": 116.0,
+              "hour_sin": -0.9659258262890683,
+              "hour_cos": -0.25881904510252063,
+              "season_sin": 0.16481784665719793,
+              "season_cos": -0.9863240225317866,
+              "weekday_0": 0.0,
+              "weekday_1": 1.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 0.0,
+              "weekday_5": 0.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "b": {
+            "catboost": 137.51994296605935,
+            "raw_catboost": 137.51994296605935,
+            "linear": 116.28939299484422,
+            "raw_linear": 116.28939299484422,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": 13.728497785707086,
+              "lag_10": 0.5228123017563805,
+              "lag_20": -0.3031152692831616,
+              "lag_30": 0.09320519392995426,
+              "lag_60": 1.6958240021970878,
+              "lag_90": 1.4889485819135373,
+              "lag_120": 5.08883333139053,
+              "delta_30": -0.09811632851411652,
+              "delta_60": 0.0012157902646040238,
+              "mean_30": 4.217728452869321,
+              "mean_60": 1.7684336226645545,
+              "mean_120": 2.2561496837391894,
+              "same_time_yesterday": 4.742094977255665,
+              "same_time_last_week": 3.801182738761332,
+              "hour_sin": 4.434394471967051,
+              "hour_cos": 7.112134769254665,
+              "season_sin": 0.9723926694941443,
+              "season_cos": 3.62684415126929,
+              "weekday_0": -1.0590751576119695,
+              "weekday_1": -0.03297606304396164,
+              "weekday_2": 0.03964832476380027,
+              "weekday_3": 0.023664249356820655,
+              "weekday_4": -1.5577064920985038,
+              "weekday_5": 0.8754977208170737,
+              "weekday_6": 0.4718151651023577,
+              "christmas": 0.0011943416898529484,
+              "thanksgiving": 0.0017295580503081148
+            },
+            "top_positive": [
+              {
+                "feature": "lag_0",
+                "label": "현재 인원",
+                "value": 13.728497785707086
+              },
+              {
+                "feature": "hour_cos",
+                "label": "목표 시각의 코사인",
+                "value": 7.112134769254665
+              },
+              {
+                "feature": "lag_120",
+                "label": "120분 전 인원",
+                "value": 5.08883333139053
+              },
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 4.742094977255665
+              },
+              {
+                "feature": "hour_sin",
+                "label": "목표 시각의 사인",
+                "value": 4.434394471967051
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "weekday_4",
+                "label": "목표일의 금요일 여부",
+                "value": -1.5577064920985038
+              },
+              {
+                "feature": "weekday_0",
+                "label": "목표일의 월요일 여부",
+                "value": -1.0590751576119695
+              },
+              {
+                "feature": "lag_20",
+                "label": "20분 전 인원",
+                "value": -0.3031152692831616
+              },
+              {
+                "feature": "delta_30",
+                "label": "최근 30분 인원 변화",
+                "value": -0.09811632851411652
+              },
+              {
+                "feature": "weekday_1",
+                "label": "목표일의 화요일 여부",
+                "value": -0.03297606304396164
+              }
+            ],
+            "inputs": {
+              "lag_0": 120.0,
+              "lag_10": 120.0,
+              "lag_20": 120.0,
+              "lag_30": 120.0,
+              "lag_60": 120.0,
+              "lag_90": 120.0,
+              "lag_120": 120.0,
+              "delta_30": 0.0,
+              "delta_60": 0.0,
+              "mean_30": 120.0,
+              "mean_60": 120.0,
+              "mean_120": 120.0,
+              "same_time_yesterday": 109.0,
+              "same_time_last_week": 109.5,
+              "hour_sin": -0.9659258262890683,
+              "hour_cos": -0.25881904510252063,
+              "season_sin": 0.16481784665719793,
+              "season_cos": -0.9863240225317866,
+              "weekday_0": 0.0,
+              "weekday_1": 0.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 1.0,
+              "weekday_5": 0.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "delta_catboost": -6.356450004824609,
+          "delta_linear": -4.646067039591017,
+          "season_locked": true,
+          "shap_differences": {
+            "lag_0": 0.3750866166309539,
+            "lag_10": 0.07617961970948162,
+            "lag_20": 0.01951208123717446,
+            "lag_30": -0.062013997999916096,
+            "lag_60": 0.1676071740285281,
+            "lag_90": 0.13050895300541243,
+            "lag_120": 0.08129443208937737,
+            "delta_30": 0.08945925562226183,
+            "delta_60": -0.04295782445761231,
+            "mean_30": -0.050331762038405614,
+            "mean_60": 0.03782575070436178,
+            "mean_120": 0.058532652429396315,
+            "same_time_yesterday": -2.20212037700039,
+            "same_time_last_week": -1.781167991927151,
+            "hour_sin": -1.3410289013633747,
+            "hour_cos": 0.6894307196761211,
+            "season_sin": -0.1034456728239801,
+            "season_cos": -0.35279920205427917,
+            "weekday_0": -0.06168929023487146,
+            "weekday_1": -0.21440549077653084,
+            "weekday_2": -0.0005019578413434922,
+            "weekday_3": 0.0,
+            "weekday_4": -1.8258633937282744,
+            "weekday_5": -0.014291612473957493,
+            "weekday_6": -0.029046865849068293,
+            "christmas": -0.00013421163568925034,
+            "thanksgiving": -8.870775283426969e-05
+          },
+          "shap_changes": [
+            {
+              "feature": "same_time_yesterday",
+              "label": "전날 목표 시각 인원",
+              "value": -2.20212037700039
+            },
+            {
+              "feature": "weekday_4",
+              "label": "목표일의 금요일 여부",
+              "value": -1.8258633937282744
+            },
+            {
+              "feature": "same_time_last_week",
+              "label": "지난주 목표 시각 인원",
+              "value": -1.781167991927151
+            },
+            {
+              "feature": "hour_sin",
+              "label": "목표 시각의 사인",
+              "value": -1.3410289013633747
+            },
+            {
+              "feature": "hour_cos",
+              "label": "목표 시각의 코사인",
+              "value": 0.6894307196761211
+            }
+          ],
+          "warnings": []
+        }
+      },
+      {
+        "step_no": 3,
+        "tool_name": "compare_what_if",
+        "arguments": {
+          "scenario_a": {
+            "date": "2026-06-23",
+            "time": "16:00",
+            "current_count": 80,
+            "same_time_yesterday": 121.0,
+            "same_time_last_week": 116.0
+          },
+          "scenario_b": {
+            "date": "2026-06-26",
+            "time": "16:00",
+            "current_count": 80,
+            "same_time_yesterday": 121.0,
+            "same_time_last_week": 116.0
+          },
+          "lock_season_to_a": true
+        },
+        "guardrail_status": "PASS",
+        "guardrail_message": "검증 통과",
+        "verified_result": {
+          "a": {
+            "catboost": 113.22429200795082,
+            "raw_catboost": 113.22429200795082,
+            "linear": 93.63157787057779,
+            "raw_linear": 93.63157787057779,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": 1.2757242144236616,
+              "lag_10": 0.07098675153230698,
+              "lag_20": 0.22355818801270705,
+              "lag_30": 0.14474645793693522,
+              "lag_60": 0.08233216789130678,
+              "lag_90": -0.28893626584804855,
+              "lag_120": -1.1508550668040856,
+              "delta_30": -0.21048678713265917,
+              "delta_60": 0.08252938311497801,
+              "mean_30": -1.905966887970259,
+              "mean_60": -1.514857513183436,
+              "mean_120": -1.2770073765866679,
+              "same_time_yesterday": 8.914556065006142,
+              "same_time_last_week": 7.343506788737194,
+              "hour_sin": 5.600457095679378,
+              "hour_cos": 5.84699753597499,
+              "season_sin": 1.0612367671229892,
+              "season_cos": 4.029778006939076,
+              "weekday_0": -0.6884020334202712,
+              "weekday_1": 0.23695111688769227,
+              "weekday_2": 0.00613589794543189,
+              "weekday_3": -0.008475320103362027,
+              "weekday_4": 0.2787217344999541,
+              "weekday_5": 0.9776245176416071,
+              "weekday_6": 0.4835384857943134,
+              "christmas": 0.001374008223109635,
+              "thanksgiving": 0.0018336832393200308
+            },
+            "top_positive": [
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 8.914556065006142
+              },
+              {
+                "feature": "same_time_last_week",
+                "label": "지난주 목표 시각 인원",
+                "value": 7.343506788737194
+              },
+              {
+                "feature": "hour_cos",
+                "label": "목표 시각의 코사인",
+                "value": 5.84699753597499
+              },
+              {
+                "feature": "hour_sin",
+                "label": "목표 시각의 사인",
+                "value": 5.600457095679378
+              },
+              {
+                "feature": "season_cos",
+                "label": "연중 날짜의 코사인",
+                "value": 4.029778006939076
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "mean_30",
+                "label": "최근 30분 평균 인원",
+                "value": -1.905966887970259
+              },
+              {
+                "feature": "mean_60",
+                "label": "최근 60분 평균 인원",
+                "value": -1.514857513183436
+              },
+              {
+                "feature": "mean_120",
+                "label": "최근 120분 평균 인원",
+                "value": -1.2770073765866679
+              },
+              {
+                "feature": "lag_120",
+                "label": "120분 전 인원",
+                "value": -1.1508550668040856
+              },
+              {
+                "feature": "weekday_0",
+                "label": "목표일의 월요일 여부",
+                "value": -0.6884020334202712
+              }
+            ],
+            "inputs": {
+              "lag_0": 80.0,
+              "lag_10": 80.0,
+              "lag_20": 80.0,
+              "lag_30": 80.0,
+              "lag_60": 80.0,
+              "lag_90": 80.0,
+              "lag_120": 80.0,
+              "delta_30": 0.0,
+              "delta_60": 0.0,
+              "mean_30": 80.0,
+              "mean_60": 80.0,
+              "mean_120": 80.0,
+              "same_time_yesterday": 121.0,
+              "same_time_last_week": 116.0,
+              "hour_sin": -0.9659258262890683,
+              "hour_cos": -0.25881904510252063,
+              "season_sin": 0.16481784665719793,
+              "season_cos": -0.9863240225317866,
+              "weekday_0": 0.0,
+              "weekday_1": 1.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 0.0,
+              "weekday_5": 0.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "b": {
+            "catboost": 109.04168353558364,
+            "raw_catboost": 109.04168353558364,
+            "linear": 92.07202737318842,
+            "raw_linear": 92.07202737318842,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": 1.1041985136199661,
+              "lag_10": -0.046743911862159405,
+              "lag_20": 0.18825991256838945,
+              "lag_30": 0.12976864994085718,
+              "lag_60": 0.061154267511014694,
+              "lag_90": -0.3867701748797697,
+              "lag_120": -1.1520513713339273,
+              "delta_30": -0.1148524003124736,
+              "delta_60": 0.07661497736396547,
+              "mean_30": -1.985473154138611,
+              "mean_60": -1.5620242477703394,
+              "mean_120": -1.287291972658741,
+              "same_time_yesterday": 8.934989560276763,
+              "same_time_last_week": 7.1034527971931585,
+              "hour_sin": 4.249127599532175,
+              "hour_cos": 6.338127576972619,
+              "season_sin": 0.9741814924697614,
+              "season_cos": 3.7755734435631823,
+              "weekday_0": -0.7067178759227004,
+              "weekday_1": -0.048725456876931146,
+              "weekday_2": 0.005633940104088405,
+              "weekday_3": -0.008475320103362027,
+              "weekday_4": -1.6387793196899691,
+              "weekday_5": 0.9742766008898461,
+              "weekday_6": 0.4544916199452451,
+              "christmas": 0.0012137135457439127,
+              "thanksgiving": 0.0018336832393200308
+            },
+            "top_positive": [
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 8.934989560276763
+              },
+              {
+                "feature": "same_time_last_week",
+                "label": "지난주 목표 시각 인원",
+                "value": 7.1034527971931585
+              },
+              {
+                "feature": "hour_cos",
+                "label": "목표 시각의 코사인",
+                "value": 6.338127576972619
+              },
+              {
+                "feature": "hour_sin",
+                "label": "목표 시각의 사인",
+                "value": 4.249127599532175
+              },
+              {
+                "feature": "season_cos",
+                "label": "연중 날짜의 코사인",
+                "value": 3.7755734435631823
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "mean_30",
+                "label": "최근 30분 평균 인원",
+                "value": -1.985473154138611
+              },
+              {
+                "feature": "weekday_4",
+                "label": "목표일의 금요일 여부",
+                "value": -1.6387793196899691
+              },
+              {
+                "feature": "mean_60",
+                "label": "최근 60분 평균 인원",
+                "value": -1.5620242477703394
+              },
+              {
+                "feature": "mean_120",
+                "label": "최근 120분 평균 인원",
+                "value": -1.287291972658741
+              },
+              {
+                "feature": "lag_120",
+                "label": "120분 전 인원",
+                "value": -1.1520513713339273
+              }
+            ],
+            "inputs": {
+              "lag_0": 80.0,
+              "lag_10": 80.0,
+              "lag_20": 80.0,
+              "lag_30": 80.0,
+              "lag_60": 80.0,
+              "lag_90": 80.0,
+              "lag_120": 80.0,
+              "delta_30": 0.0,
+              "delta_60": 0.0,
+              "mean_30": 80.0,
+              "mean_60": 80.0,
+              "mean_120": 80.0,
+              "same_time_yesterday": 121.0,
+              "same_time_last_week": 116.0,
+              "hour_sin": -0.9659258262890683,
+              "hour_cos": -0.25881904510252063,
+              "season_sin": 0.16481784665719793,
+              "season_cos": -0.9863240225317866,
+              "weekday_0": 0.0,
+              "weekday_1": 0.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 1.0,
+              "weekday_5": 0.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "delta_catboost": -4.182608472367178,
+          "delta_linear": -1.5595504973893668,
+          "season_locked": true,
+          "shap_differences": {
+            "lag_0": -0.17152570080369545,
+            "lag_10": -0.11773066339446639,
+            "lag_20": -0.0352982754443176,
+            "lag_30": -0.014977807996078035,
+            "lag_60": -0.021177900380292082,
+            "lag_90": -0.09783390903172118,
+            "lag_120": -0.001196304529841763,
+            "delta_30": 0.09563438682018557,
+            "delta_60": -0.005914405751012541,
+            "mean_30": -0.0795062661683521,
+            "mean_60": -0.04716673458690335,
+            "mean_120": -0.010284596072073215,
+            "same_time_yesterday": 0.02043349527062155,
+            "same_time_last_week": -0.24005399154403584,
+            "hour_sin": -1.351329496147203,
+            "hour_cos": 0.49113004099762936,
+            "season_sin": -0.08705527465322782,
+            "season_cos": -0.25420456337589403,
+            "weekday_0": -0.018315842502429236,
+            "weekday_1": -0.2856765737646234,
+            "weekday_2": -0.0005019578413434853,
+            "weekday_3": 0.0,
+            "weekday_4": -1.9175010541899233,
+            "weekday_5": -0.0033479167517609376,
+            "weekday_6": -0.029046865849068293,
+            "christmas": -0.00016029467736572238,
+            "thanksgiving": 0.0
+          },
+          "shap_changes": [
+            {
+              "feature": "weekday_4",
+              "label": "목표일의 금요일 여부",
+              "value": -1.9175010541899233
+            },
+            {
+              "feature": "hour_sin",
+              "label": "목표 시각의 사인",
+              "value": -1.351329496147203
+            },
+            {
+              "feature": "hour_cos",
+              "label": "목표 시각의 코사인",
+              "value": 0.49113004099762936
+            },
+            {
+              "feature": "weekday_1",
+              "label": "목표일의 화요일 여부",
+              "value": -0.2856765737646234
+            },
+            {
+              "feature": "season_cos",
+              "label": "연중 날짜의 코사인",
+              "value": -0.25420456337589403
+            }
+          ],
+          "warnings": []
+        }
+      },
+      {
+        "step_no": 4,
+        "tool_name": "compare_what_if",
+        "arguments": {
+          "scenario_a": {
+            "date": "2026-06-23",
+            "time": "16:00",
+            "current_count": 120,
+            "same_time_yesterday": 121.0,
+            "same_time_last_week": 116.0
+          },
+          "scenario_b": {
+            "date": "2026-06-26",
+            "time": "16:00",
+            "current_count": 120,
+            "same_time_yesterday": 121.0,
+            "same_time_last_week": 116.0
+          },
+          "lock_season_to_a": true
+        },
+        "guardrail_status": "PASS",
+        "guardrail_message": "검증 통과",
+        "verified_result": {
+          "a": {
+            "catboost": 143.87639297088396,
+            "raw_catboost": 143.87639297088396,
+            "linear": 120.93546003443524,
+            "raw_linear": 120.93546003443524,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": 13.353411169076132,
+              "lag_10": 0.4466326820468989,
+              "lag_20": -0.3226273505203361,
+              "lag_30": 0.15521919192987035,
+              "lag_60": 1.5282168281685597,
+              "lag_90": 1.3584396289081249,
+              "lag_120": 5.007538899301153,
+              "delta_30": -0.18757558413637834,
+              "delta_60": 0.04417361472221633,
+              "mean_30": 4.2680602149077265,
+              "mean_60": 1.7306078719601927,
+              "mean_120": 2.197617031309793,
+              "same_time_yesterday": 6.9442153542560545,
+              "same_time_last_week": 5.582350730688483,
+              "hour_sin": 5.775423373330426,
+              "hour_cos": 6.4227040495785435,
+              "season_sin": 1.0758383423181244,
+              "season_cos": 3.9796433533235693,
+              "weekday_0": -0.997385867377098,
+              "weekday_1": 0.1814294277325692,
+              "weekday_2": 0.040150282605143764,
+              "weekday_3": 0.023664249356820655,
+              "weekday_4": 0.26815690162977057,
+              "weekday_5": 0.8897893332910312,
+              "weekday_6": 0.500862030951426,
+              "christmas": 0.0013285533255421988,
+              "thanksgiving": 0.0018182658031423845
+            },
+            "top_positive": [
+              {
+                "feature": "lag_0",
+                "label": "현재 인원",
+                "value": 13.353411169076132
+              },
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 6.9442153542560545
+              },
+              {
+                "feature": "hour_cos",
+                "label": "목표 시각의 코사인",
+                "value": 6.4227040495785435
+              },
+              {
+                "feature": "hour_sin",
+                "label": "목표 시각의 사인",
+                "value": 5.775423373330426
+              },
+              {
+                "feature": "same_time_last_week",
+                "label": "지난주 목표 시각 인원",
+                "value": 5.582350730688483
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "weekday_0",
+                "label": "목표일의 월요일 여부",
+                "value": -0.997385867377098
+              },
+              {
+                "feature": "lag_20",
+                "label": "20분 전 인원",
+                "value": -0.3226273505203361
+              },
+              {
+                "feature": "delta_30",
+                "label": "최근 30분 인원 변화",
+                "value": -0.18757558413637834
+              }
+            ],
+            "inputs": {
+              "lag_0": 120.0,
+              "lag_10": 120.0,
+              "lag_20": 120.0,
+              "lag_30": 120.0,
+              "lag_60": 120.0,
+              "lag_90": 120.0,
+              "lag_120": 120.0,
+              "delta_30": 0.0,
+              "delta_60": 0.0,
+              "mean_30": 120.0,
+              "mean_60": 120.0,
+              "mean_120": 120.0,
+              "same_time_yesterday": 121.0,
+              "same_time_last_week": 116.0,
+              "hour_sin": -0.9659258262890683,
+              "hour_cos": -0.25881904510252063,
+              "season_sin": 0.16481784665719793,
+              "season_cos": -0.9863240225317866,
+              "weekday_0": 0.0,
+              "weekday_1": 1.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 0.0,
+              "weekday_5": 0.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "b": {
+            "catboost": 140.0583831782918,
+            "raw_catboost": 140.0583831782918,
+            "linear": 119.37590953704589,
+            "raw_linear": 119.37590953704589,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": 13.141404856823648,
+              "lag_10": 0.28737202361633485,
+              "lag_20": -0.3176335129437648,
+              "lag_30": 0.14024138393379232,
+              "lag_60": 1.5070389277882676,
+              "lag_90": 1.3747416249153444,
+              "lag_120": 4.978756337395264,
+              "delta_30": -0.09619765438444965,
+              "delta_60": -0.0023016732167164726,
+              "mean_30": 4.229937608117944,
+              "mean_60": 1.7723679413473898,
+              "mean_120": 2.2783919907676684,
+              "same_time_yesterday": 6.925415969776773,
+              "same_time_last_week": 5.353091781842459,
+              "hour_sin": 4.32579424940937,
+              "hour_cos": 7.142433955583502,
+              "season_sin": 0.9690358994513132,
+              "season_cos": 3.6741154330562544,
+              "weekday_0": -1.056286357076,
+              "weekday_1": -0.036305462468636356,
+              "weekday_2": 0.03964832476380027,
+              "weekday_3": 0.023664249356820655,
+              "weekday_4": -1.565336547191074,
+              "weekday_5": 0.8874736626346893,
+              "weekday_6": 0.4718151651023577,
+              "christmas": 0.0011943416898529484,
+              "thanksgiving": 0.0018182658031423845
+            },
+            "top_positive": [
+              {
+                "feature": "lag_0",
+                "label": "현재 인원",
+                "value": 13.141404856823648
+              },
+              {
+                "feature": "hour_cos",
+                "label": "목표 시각의 코사인",
+                "value": 7.142433955583502
+              },
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 6.925415969776773
+              },
+              {
+                "feature": "same_time_last_week",
+                "label": "지난주 목표 시각 인원",
+                "value": 5.353091781842459
+              },
+              {
+                "feature": "lag_120",
+                "label": "120분 전 인원",
+                "value": 4.978756337395264
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "weekday_4",
+                "label": "목표일의 금요일 여부",
+                "value": -1.565336547191074
+              },
+              {
+                "feature": "weekday_0",
+                "label": "목표일의 월요일 여부",
+                "value": -1.056286357076
+              },
+              {
+                "feature": "lag_20",
+                "label": "20분 전 인원",
+                "value": -0.3176335129437648
+              },
+              {
+                "feature": "delta_30",
+                "label": "최근 30분 인원 변화",
+                "value": -0.09619765438444965
+              },
+              {
+                "feature": "weekday_1",
+                "label": "목표일의 화요일 여부",
+                "value": -0.036305462468636356
+              }
+            ],
+            "inputs": {
+              "lag_0": 120.0,
+              "lag_10": 120.0,
+              "lag_20": 120.0,
+              "lag_30": 120.0,
+              "lag_60": 120.0,
+              "lag_90": 120.0,
+              "lag_120": 120.0,
+              "delta_30": 0.0,
+              "delta_60": 0.0,
+              "mean_30": 120.0,
+              "mean_60": 120.0,
+              "mean_120": 120.0,
+              "same_time_yesterday": 121.0,
+              "same_time_last_week": 116.0,
+              "hour_sin": -0.9659258262890683,
+              "hour_cos": -0.25881904510252063,
+              "season_sin": 0.16481784665719793,
+              "season_cos": -0.9863240225317866,
+              "weekday_0": 0.0,
+              "weekday_1": 0.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 1.0,
+              "weekday_5": 0.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "delta_catboost": -3.8180097925921643,
+          "delta_linear": -1.5595504973893526,
+          "season_locked": true,
+          "shap_differences": {
+            "lag_0": -0.212006312252484,
+            "lag_10": -0.15926065843056403,
+            "lag_20": 0.004993837576571292,
+            "lag_30": -0.014977807996078035,
+            "lag_60": -0.021177900380292103,
+            "lag_90": 0.016301996007219488,
+            "lag_120": -0.02878256190588857,
+            "delta_30": 0.0913779297519287,
+            "delta_60": -0.046475287938932804,
+            "mean_30": -0.03812260678978241,
+            "mean_60": 0.04176006938719712,
+            "mean_120": 0.08077495945787527,
+            "same_time_yesterday": -0.018799384479281755,
+            "same_time_last_week": -0.2292589488460237,
+            "hour_sin": -1.4496291239210564,
+            "hour_cos": 0.7197299060049582,
+            "season_sin": -0.10680244286681118,
+            "season_cos": -0.3055279202673149,
+            "weekday_0": -0.05890048969890194,
+            "weekday_1": -0.21773489020120557,
+            "weekday_2": -0.0005019578413434922,
+            "weekday_3": 0.0,
+            "weekday_4": -1.8334934488208448,
+            "weekday_5": -0.0023156706563418616,
+            "weekday_6": -0.029046865849068293,
+            "christmas": -0.00013421163568925034,
+            "thanksgiving": 0.0
+          },
+          "shap_changes": [
+            {
+              "feature": "weekday_4",
+              "label": "목표일의 금요일 여부",
+              "value": -1.8334934488208448
+            },
+            {
+              "feature": "hour_sin",
+              "label": "목표 시각의 사인",
+              "value": -1.4496291239210564
+            },
+            {
+              "feature": "hour_cos",
+              "label": "목표 시각의 코사인",
+              "value": 0.7197299060049582
+            },
+            {
+              "feature": "season_cos",
+              "label": "연중 날짜의 코사인",
+              "value": -0.3055279202673149
+            },
+            {
+              "feature": "same_time_last_week",
+              "label": "지난주 목표 시각 인원",
+              "value": -0.2292589488460237
+            }
+          ],
+          "warnings": []
+        }
+      }
+    ],
+    "saturday": [
+      {
+        "step_no": 1,
+        "tool_name": "compare_what_if",
+        "arguments": {
+          "scenario_a": {
+            "date": "2026-06-23",
+            "time": "17:00",
+            "current_count": 60,
+            "same_time_yesterday": 100,
+            "same_time_last_week": 100
+          },
+          "scenario_b": {
+            "date": "2026-06-27",
+            "time": "17:00",
+            "current_count": 60,
+            "same_time_yesterday": 100,
+            "same_time_last_week": 100
+          },
+          "lock_season_to_a": true
+        },
+        "guardrail_status": "PASS",
+        "guardrail_message": "검증 통과",
+        "verified_result": {
+          "a": {
+            "catboost": 87.93917853021385,
+            "raw_catboost": 87.93917853021385,
+            "linear": 72.39926235833705,
+            "raw_linear": 72.39926235833705,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": -14.44660723246466,
+              "lag_10": -0.16814088547037873,
+              "lag_20": 0.21713682685504018,
+              "lag_30": -0.02643106475113948,
+              "lag_60": -0.39891429698554254,
+              "lag_90": -0.7968786333647391,
+              "lag_120": -1.9662402308171978,
+              "delta_30": -0.184788595010704,
+              "delta_60": 0.05111074944116868,
+              "mean_30": -3.6746500606823465,
+              "mean_60": -0.5819345990151397,
+              "mean_120": 0.17310600153223482,
+              "same_time_yesterday": 6.580478479540187,
+              "same_time_last_week": 4.698686189724624,
+              "hour_sin": 6.271672934688744,
+              "hour_cos": 1.7233612909770517,
+              "season_sin": 0.7951034837869541,
+              "season_cos": 3.1628446960195915,
+              "weekday_0": -0.8101751576702274,
+              "weekday_1": 0.16537479988673645,
+              "weekday_2": -0.029492803283075665,
+              "weekday_3": -0.002791247573317596,
+              "weekday_4": 0.23905276523769173,
+              "weekday_5": 2.923689406321322,
+              "weekday_6": 0.41527626792837685,
+              "christmas": 0.0015476860598189351,
+              "thanksgiving": 0.0010913669062826668
+            },
+            "top_positive": [
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 6.580478479540187
+              },
+              {
+                "feature": "hour_sin",
+                "label": "목표 시각의 사인",
+                "value": 6.271672934688744
+              },
+              {
+                "feature": "same_time_last_week",
+                "label": "지난주 목표 시각 인원",
+                "value": 4.698686189724624
+              },
+              {
+                "feature": "season_cos",
+                "label": "연중 날짜의 코사인",
+                "value": 3.1628446960195915
+              },
+              {
+                "feature": "weekday_5",
+                "label": "목표일의 토요일 여부",
+                "value": 2.923689406321322
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "lag_0",
+                "label": "현재 인원",
+                "value": -14.44660723246466
+              },
+              {
+                "feature": "mean_30",
+                "label": "최근 30분 평균 인원",
+                "value": -3.6746500606823465
+              },
+              {
+                "feature": "lag_120",
+                "label": "120분 전 인원",
+                "value": -1.9662402308171978
+              },
+              {
+                "feature": "weekday_0",
+                "label": "목표일의 월요일 여부",
+                "value": -0.8101751576702274
+              },
+              {
+                "feature": "lag_90",
+                "label": "90분 전 인원",
+                "value": -0.7968786333647391
+              }
+            ],
+            "inputs": {
+              "lag_0": 60.0,
+              "lag_10": 60.0,
+              "lag_20": 60.0,
+              "lag_30": 60.0,
+              "lag_60": 60.0,
+              "lag_90": 60.0,
+              "lag_120": 60.0,
+              "delta_30": 0.0,
+              "delta_60": 0.0,
+              "mean_30": 60.0,
+              "mean_60": 60.0,
+              "mean_120": 60.0,
+              "same_time_yesterday": 100.0,
+              "same_time_last_week": 100.0,
+              "hour_sin": -1.0,
+              "hour_cos": -1.8369701987210297e-16,
+              "season_sin": 0.16481784665719793,
+              "season_cos": -0.9863240225317866,
+              "weekday_0": 0.0,
+              "weekday_1": 1.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 0.0,
+              "weekday_5": 0.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "b": {
+            "catboost": 60.33662466588054,
+            "raw_catboost": 60.33662466588054,
+            "linear": 65.47397687620212,
+            "raw_linear": 65.47397687620212,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": -13.32099103357425,
+              "lag_10": -0.3479562304025197,
+              "lag_20": 0.0059981728620498425,
+              "lag_30": -0.1789673355032089,
+              "lag_60": -0.4716409010982933,
+              "lag_90": -0.5362204412491268,
+              "lag_120": -1.8016613754069781,
+              "delta_30": -0.12211431096615581,
+              "delta_60": -0.07915315649796323,
+              "mean_30": -3.090265847568547,
+              "mean_60": -0.5492891905126304,
+              "mean_120": 0.0627049807791937,
+              "same_time_yesterday": 5.373266813165292,
+              "same_time_last_week": 10.278629065452414,
+              "hour_sin": 1.2038888234190372,
+              "hour_cos": -6.329137796069084,
+              "season_sin": 0.7600709345908719,
+              "season_cos": 3.302602543974741,
+              "weekday_0": -0.7371747757542421,
+              "weekday_1": -0.010858254549963635,
+              "weekday_2": -0.029994761124419147,
+              "weekday_3": -0.002791247573317596,
+              "weekday_4": 0.10205457862585476,
+              "weekday_5": -17.16631608250783,
+              "weekday_6": 0.41274388101274867,
+              "christmas": 0.00143125300035582,
+              "thanksgiving": 0.0010759669600734724
+            },
+            "top_positive": [
+              {
+                "feature": "same_time_last_week",
+                "label": "지난주 목표 시각 인원",
+                "value": 10.278629065452414
+              },
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 5.373266813165292
+              },
+              {
+                "feature": "season_cos",
+                "label": "연중 날짜의 코사인",
+                "value": 3.302602543974741
+              },
+              {
+                "feature": "hour_sin",
+                "label": "목표 시각의 사인",
+                "value": 1.2038888234190372
+              },
+              {
+                "feature": "season_sin",
+                "label": "연중 날짜의 사인",
+                "value": 0.7600709345908719
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "weekday_5",
+                "label": "목표일의 토요일 여부",
+                "value": -17.16631608250783
+              },
+              {
+                "feature": "lag_0",
+                "label": "현재 인원",
+                "value": -13.32099103357425
+              },
+              {
+                "feature": "hour_cos",
+                "label": "목표 시각의 코사인",
+                "value": -6.329137796069084
+              },
+              {
+                "feature": "mean_30",
+                "label": "최근 30분 평균 인원",
+                "value": -3.090265847568547
+              },
+              {
+                "feature": "lag_120",
+                "label": "120분 전 인원",
+                "value": -1.8016613754069781
+              }
+            ],
+            "inputs": {
+              "lag_0": 60.0,
+              "lag_10": 60.0,
+              "lag_20": 60.0,
+              "lag_30": 60.0,
+              "lag_60": 60.0,
+              "lag_90": 60.0,
+              "lag_120": 60.0,
+              "delta_30": 0.0,
+              "delta_60": 0.0,
+              "mean_30": 60.0,
+              "mean_60": 60.0,
+              "mean_120": 60.0,
+              "same_time_yesterday": 100.0,
+              "same_time_last_week": 100.0,
+              "hour_sin": -1.0,
+              "hour_cos": -1.8369701987210297e-16,
+              "season_sin": 0.16481784665719793,
+              "season_cos": -0.9863240225317866,
+              "weekday_0": 0.0,
+              "weekday_1": 0.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 0.0,
+              "weekday_5": 1.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "delta_catboost": -27.60255386433331,
+          "delta_linear": -6.925285482134939,
+          "season_locked": true,
+          "shap_differences": {
+            "lag_0": 1.125616198890409,
+            "lag_10": -0.179815344932141,
+            "lag_20": -0.21113865399299034,
+            "lag_30": -0.1525362707520694,
+            "lag_60": -0.07272660411275078,
+            "lag_90": 0.26065819211561225,
+            "lag_120": 0.16457885541021966,
+            "delta_30": 0.06267428404454818,
+            "delta_60": -0.1302639059391319,
+            "mean_30": 0.5843842131137995,
+            "mean_60": 0.0326454085025093,
+            "mean_120": -0.11040102075304112,
+            "same_time_yesterday": -1.2072116663748957,
+            "same_time_last_week": 5.57994287572779,
+            "hour_sin": -5.067784111269707,
+            "hour_cos": -8.052499087046135,
+            "season_sin": -0.03503254919608212,
+            "season_cos": 0.13975784795514956,
+            "weekday_0": 0.07300038191598535,
+            "weekday_1": -0.1762330544367001,
+            "weekday_2": -0.0005019578413434818,
+            "weekday_3": 0.0,
+            "weekday_4": -0.13699818661183696,
+            "weekday_5": -20.090005488829153,
+            "weekday_6": -0.002532386915628182,
+            "christmas": -0.00011643305946311519,
+            "thanksgiving": -1.5399946209194472e-05
+          },
+          "shap_changes": [
+            {
+              "feature": "weekday_5",
+              "label": "목표일의 토요일 여부",
+              "value": -20.090005488829153
+            },
+            {
+              "feature": "hour_cos",
+              "label": "목표 시각의 코사인",
+              "value": -8.052499087046135
+            },
+            {
+              "feature": "same_time_last_week",
+              "label": "지난주 목표 시각 인원",
+              "value": 5.57994287572779
+            },
+            {
+              "feature": "hour_sin",
+              "label": "목표 시각의 사인",
+              "value": -5.067784111269707
+            },
+            {
+              "feature": "same_time_yesterday",
+              "label": "전날 목표 시각 인원",
+              "value": -1.2072116663748957
+            }
+          ],
+          "warnings": []
+        }
+      },
+      {
+        "step_no": 2,
+        "tool_name": "compare_what_if",
+        "arguments": {
+          "scenario_a": {
+            "date": "2026-06-23",
+            "time": "17:00",
+            "current_count": 100,
+            "same_time_yesterday": 100,
+            "same_time_last_week": 100
+          },
+          "scenario_b": {
+            "date": "2026-06-27",
+            "time": "17:00",
+            "current_count": 100,
+            "same_time_yesterday": 100,
+            "same_time_last_week": 100
+          },
+          "lock_season_to_a": true
+        },
+        "guardrail_status": "PASS",
+        "guardrail_message": "검증 통과",
+        "verified_result": {
+          "a": {
+            "catboost": 116.27833986103627,
+            "raw_catboost": 116.27833986103627,
+            "linear": 99.7031445221945,
+            "raw_linear": 99.7031445221945,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": 6.978545368831042,
+              "lag_10": 0.5951595008640207,
+              "lag_20": 0.12869751547356845,
+              "lag_30": 0.05854424177107706,
+              "lag_60": 0.6045290336402047,
+              "lag_90": 0.9098184488337084,
+              "lag_120": -0.25697819826945456,
+              "delta_30": -0.18886414752884317,
+              "delta_60": 0.05349726570542822,
+              "mean_30": 1.8419709721882398,
+              "mean_60": -0.7001067632967477,
+              "mean_120": 0.027934889641146623,
+              "same_time_yesterday": 3.7235599921885845,
+              "same_time_last_week": 3.223505289037649,
+              "hour_sin": 6.330823719590284,
+              "hour_cos": 0.9617999091920212,
+              "season_sin": 1.078750444175345,
+              "season_cos": 3.8208911419171603,
+              "weekday_0": -0.9625160863149751,
+              "weekday_1": 0.3714059876360701,
+              "weekday_2": 0.001517423823400499,
+              "weekday_3": -0.002791247573317596,
+              "weekday_4": 0.3273025874421692,
+              "weekday_5": 3.4086326891592185,
+              "weekday_6": 0.3336570313679542,
+              "christmas": 0.0012926915265358172,
+              "thanksgiving": 0.0010697676183678638
+            },
+            "top_positive": [
+              {
+                "feature": "lag_0",
+                "label": "현재 인원",
+                "value": 6.978545368831042
+              },
+              {
+                "feature": "hour_sin",
+                "label": "목표 시각의 사인",
+                "value": 6.330823719590284
+              },
+              {
+                "feature": "season_cos",
+                "label": "연중 날짜의 코사인",
+                "value": 3.8208911419171603
+              },
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 3.7235599921885845
+              },
+              {
+                "feature": "weekday_5",
+                "label": "목표일의 토요일 여부",
+                "value": 3.4086326891592185
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "weekday_0",
+                "label": "목표일의 월요일 여부",
+                "value": -0.9625160863149751
+              },
+              {
+                "feature": "mean_60",
+                "label": "최근 60분 평균 인원",
+                "value": -0.7001067632967477
+              },
+              {
+                "feature": "lag_120",
+                "label": "120분 전 인원",
+                "value": -0.25697819826945456
+              },
+              {
+                "feature": "delta_30",
+                "label": "최근 30분 인원 변화",
+                "value": -0.18886414752884317
+              },
+              {
+                "feature": "weekday_3",
+                "label": "목표일의 목요일 여부",
+                "value": -0.002791247573317596
+              }
+            ],
+            "inputs": {
+              "lag_0": 100.0,
+              "lag_10": 100.0,
+              "lag_20": 100.0,
+              "lag_30": 100.0,
+              "lag_60": 100.0,
+              "lag_90": 100.0,
+              "lag_120": 100.0,
+              "delta_30": 0.0,
+              "delta_60": 0.0,
+              "mean_30": 100.0,
+              "mean_60": 100.0,
+              "mean_120": 100.0,
+              "same_time_yesterday": 100.0,
+              "same_time_last_week": 100.0,
+              "hour_sin": -1.0,
+              "hour_cos": -1.8369701987210297e-16,
+              "season_sin": 0.16481784665719793,
+              "season_cos": -0.9863240225317866,
+              "weekday_0": 0.0,
+              "weekday_1": 1.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 0.0,
+              "weekday_5": 0.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "b": {
+            "catboost": 82.27200816744292,
+            "raw_catboost": 82.27200816744292,
+            "linear": 92.77785904005957,
+            "raw_linear": 92.77785904005957,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": 7.40726004843267,
+              "lag_10": 0.5464047247034817,
+              "lag_20": 0.0023857092485971773,
+              "lag_30": -0.06843686852134026,
+              "lag_60": 0.6240156429606788,
+              "lag_90": 0.551354785935615,
+              "lag_120": -0.2934073902746283,
+              "delta_30": -0.1162925925901674,
+              "delta_60": -0.08947388435119294,
+              "mean_30": 1.318370332448967,
+              "mean_60": -0.8804551182876674,
+              "mean_120": -0.04926088589165709,
+              "same_time_yesterday": 2.9230062680167084,
+              "same_time_last_week": 10.776784757122693,
+              "hour_sin": 0.6846760076043464,
+              "hour_cos": -8.020118092254075,
+              "season_sin": 0.9368455589741411,
+              "season_cos": 3.54001755296249,
+              "weekday_0": -0.8683817751370061,
+              "weekday_1": -0.05789284492284791,
+              "weekday_2": 0.0010154659820570068,
+              "weekday_3": -0.002791247573317596,
+              "weekday_4": 0.1696520792183091,
+              "weekday_5": -20.703405557437097,
+              "weekday_6": 0.331124644452326,
+              "christmas": 0.0012660865521977804,
+              "thanksgiving": 0.0010543676721586693
+            },
+            "top_positive": [
+              {
+                "feature": "same_time_last_week",
+                "label": "지난주 목표 시각 인원",
+                "value": 10.776784757122693
+              },
+              {
+                "feature": "lag_0",
+                "label": "현재 인원",
+                "value": 7.40726004843267
+              },
+              {
+                "feature": "season_cos",
+                "label": "연중 날짜의 코사인",
+                "value": 3.54001755296249
+              },
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 2.9230062680167084
+              },
+              {
+                "feature": "mean_30",
+                "label": "최근 30분 평균 인원",
+                "value": 1.318370332448967
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "weekday_5",
+                "label": "목표일의 토요일 여부",
+                "value": -20.703405557437097
+              },
+              {
+                "feature": "hour_cos",
+                "label": "목표 시각의 코사인",
+                "value": -8.020118092254075
+              },
+              {
+                "feature": "mean_60",
+                "label": "최근 60분 평균 인원",
+                "value": -0.8804551182876674
+              },
+              {
+                "feature": "weekday_0",
+                "label": "목표일의 월요일 여부",
+                "value": -0.8683817751370061
+              },
+              {
+                "feature": "lag_120",
+                "label": "120분 전 인원",
+                "value": -0.2934073902746283
+              }
+            ],
+            "inputs": {
+              "lag_0": 100.0,
+              "lag_10": 100.0,
+              "lag_20": 100.0,
+              "lag_30": 100.0,
+              "lag_60": 100.0,
+              "lag_90": 100.0,
+              "lag_120": 100.0,
+              "delta_30": 0.0,
+              "delta_60": 0.0,
+              "mean_30": 100.0,
+              "mean_60": 100.0,
+              "mean_120": 100.0,
+              "same_time_yesterday": 100.0,
+              "same_time_last_week": 100.0,
+              "hour_sin": -1.0,
+              "hour_cos": -1.8369701987210297e-16,
+              "season_sin": 0.16481784665719793,
+              "season_cos": -0.9863240225317866,
+              "weekday_0": 0.0,
+              "weekday_1": 0.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 0.0,
+              "weekday_5": 1.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "delta_catboost": -34.00633169359335,
+          "delta_linear": -6.925285482134939,
+          "season_locked": true,
+          "shap_differences": {
+            "lag_0": 0.42871467960162857,
+            "lag_10": -0.048754776160539026,
+            "lag_20": -0.12631180622497126,
+            "lag_30": -0.12698111029241732,
+            "lag_60": 0.01948660932047408,
+            "lag_90": -0.3584636628980934,
+            "lag_120": -0.03642919200517375,
+            "delta_30": 0.07257155493867577,
+            "delta_60": -0.14297115005662114,
+            "mean_30": -0.5236006397392727,
+            "mean_60": -0.18034835499091972,
+            "mean_120": -0.07719577553280371,
+            "same_time_yesterday": -0.8005537241718761,
+            "same_time_last_week": 7.5532794680850435,
+            "hour_sin": -5.646147711985938,
+            "hour_cos": -8.981918001446095,
+            "season_sin": -0.14190488520120392,
+            "season_cos": -0.2808735889546701,
+            "weekday_0": 0.094134311177969,
+            "weekday_1": -0.429298832558918,
+            "weekday_2": -0.0005019578413434922,
+            "weekday_3": 0.0,
+            "weekday_4": -0.15765050822386012,
+            "weekday_5": -24.112038246596317,
+            "weekday_6": -0.0025323869156282375,
+            "christmas": -2.6604974338036852e-05,
+            "thanksgiving": -1.5399946209194472e-05
+          },
+          "shap_changes": [
+            {
+              "feature": "weekday_5",
+              "label": "목표일의 토요일 여부",
+              "value": -24.112038246596317
+            },
+            {
+              "feature": "hour_cos",
+              "label": "목표 시각의 코사인",
+              "value": -8.981918001446095
+            },
+            {
+              "feature": "same_time_last_week",
+              "label": "지난주 목표 시각 인원",
+              "value": 7.5532794680850435
+            },
+            {
+              "feature": "hour_sin",
+              "label": "목표 시각의 사인",
+              "value": -5.646147711985938
+            },
+            {
+              "feature": "same_time_yesterday",
+              "label": "전날 목표 시각 인원",
+              "value": -0.8005537241718761
+            }
+          ],
+          "warnings": []
+        }
+      }
+    ],
+    "ceiling": [
+      {
+        "step_no": 1,
+        "tool_name": "run_stress_sweep",
+        "arguments": {
+          "date": "2026-06-30",
+          "time": "17:00",
+          "current_counts": [
+            100,
+            140,
+            180,
+            200,
+            220,
+            240,
+            260,
+            275
+          ]
+        },
+        "guardrail_status": "PASS",
+        "guardrail_message": "검증 통과",
+        "verified_result": {
+          "points": [
+            {
+              "current": 100.0,
+              "catboost": 111.84742620679825,
+              "linear": 99.759975741193,
+              "grade": "혼잡",
+              "yesterday": 100.0,
+              "last_week": 100.0
+            },
+            {
+              "current": 140.0,
+              "catboost": 142.76750989368165,
+              "linear": 127.06385790505048,
+              "grade": "혼잡",
+              "yesterday": 100.0,
+              "last_week": 100.0
+            },
+            {
+              "current": 180.0,
+              "catboost": 183.76452267112347,
+              "linear": 154.3677400689079,
+              "grade": "혼잡",
+              "yesterday": 100.0,
+              "last_week": 100.0
+            },
+            {
+              "current": 200.0,
+              "catboost": 217.5563966844946,
+              "linear": 168.01968115083662,
+              "grade": "혼잡",
+              "yesterday": 100.0,
+              "last_week": 100.0
+            },
+            {
+              "current": 220.0,
+              "catboost": 217.3252299388729,
+              "linear": 181.67162223276534,
+              "grade": "혼잡",
+              "yesterday": 100.0,
+              "last_week": 100.0
+            },
+            {
+              "current": 240.0,
+              "catboost": 217.3252299388729,
+              "linear": 195.32356331469407,
+              "grade": "혼잡",
+              "yesterday": 100.0,
+              "last_week": 100.0
+            },
+            {
+              "current": 260.0,
+              "catboost": 217.3252299388729,
+              "linear": 208.9755043966228,
+              "grade": "혼잡",
+              "yesterday": 100.0,
+              "last_week": 100.0
+            },
+            {
+              "current": 275.0,
+              "catboost": 217.3252299388729,
+              "linear": 219.21446020806928,
+              "grade": "혼잡",
+              "yesterday": 100.0,
+              "last_week": 100.0
+            }
+          ],
+          "catboost_max": 217.5563966844946,
+          "warnings": [],
+          "trend_mode": "flat",
+          "reference_mode": "fixed_100",
+          "reference_counts": [
+            100,
+            100
+          ]
+        }
+      },
+      {
+        "step_no": 2,
+        "tool_name": "run_stress_sweep",
+        "arguments": {
+          "date": "2026-06-30",
+          "time": "17:00",
+          "current_counts": [
+            100,
+            140,
+            180,
+            200,
+            220,
+            240,
+            260,
+            275
+          ],
+          "reference_mode": "match_current"
+        },
+        "guardrail_status": "PASS",
+        "guardrail_message": "검증 통과",
+        "verified_result": {
+          "points": [
+            {
+              "current": 100.0,
+              "catboost": 111.84742620679825,
+              "linear": 99.759975741193,
+              "grade": "혼잡",
+              "yesterday": 100.0,
+              "last_week": 100.0
+            },
+            {
+              "current": 140.0,
+              "catboost": 149.5112663219214,
+              "linear": 140.97349130621166,
+              "grade": "혼잡",
+              "yesterday": 140.0,
+              "last_week": 140.0
+            },
+            {
+              "current": 180.0,
+              "catboost": 186.15838407012524,
+              "linear": 182.18700687123027,
+              "grade": "혼잡",
+              "yesterday": 180.0,
+              "last_week": 180.0
+            },
+            {
+              "current": 200.0,
+              "catboost": 214.27082859932455,
+              "linear": 202.79376465373957,
+              "grade": "혼잡",
+              "yesterday": 200.0,
+              "last_week": 200.0
+            },
+            {
+              "current": 220.0,
+              "catboost": 214.35936873237148,
+              "linear": 223.40052243624893,
+              "grade": "혼잡",
+              "yesterday": 220.0,
+              "last_week": 220.0
+            },
+            {
+              "current": 240.0,
+              "catboost": 214.35936873237148,
+              "linear": 244.00728021875824,
+              "grade": "혼잡",
+              "yesterday": 240.0,
+              "last_week": 240.0
+            },
+            {
+              "current": 260.0,
+              "catboost": 214.35936873237148,
+              "linear": 264.6140380012676,
+              "grade": "혼잡",
+              "yesterday": 260.0,
+              "last_week": 260.0
+            },
+            {
+              "current": 275.0,
+              "catboost": 214.35936873237148,
+              "linear": 280.06910633814954,
+              "grade": "혼잡",
+              "yesterday": 275.0,
+              "last_week": 275.0
+            }
+          ],
+          "catboost_max": 214.35936873237148,
+          "warnings": [],
+          "trend_mode": "flat",
+          "reference_mode": "match_current",
+          "reference_counts": null
+        }
+      },
+      {
+        "step_no": 3,
+        "tool_name": "query_test_error_slice",
+        "arguments": {
+          "slice_name": "high_occupancy_220"
+        },
+        "guardrail_status": "PASS",
+        "guardrail_message": "검증 통과",
+        "verified_result": {
+          "n": 33,
+          "catboost_mae": 79.20782552593907,
+          "catboost_rmse": 80.12685761804326,
+          "persistence_mae": 23.939393939393938,
+          "underpredicted": 33,
+          "max_prediction": 186.4572134605254
+        }
+      }
+    ],
+    "sensor": [
+      {
+        "step_no": 1,
+        "tool_name": "explain_replay_case",
+        "arguments": {
+          "date": "2026-06-30",
+          "time": "16:20"
+        },
+        "guardrail_status": "PASS",
+        "guardrail_message": "검증 통과",
+        "verified_result": {
+          "catboost": 87.65448075077492,
+          "raw_catboost": 87.65448075077492,
+          "linear": 79.86176383759597,
+          "raw_linear": 79.86176383759597,
+          "base_value": 83.6066903923965,
+          "shap_values": {
+            "lag_0": -15.51463216119134,
+            "lag_10": -0.19710171389484318,
+            "lag_20": 0.18097940486083022,
+            "lag_30": -0.02984900610272355,
+            "lag_60": -0.3231794854562242,
+            "lag_90": -0.6821725434157712,
+            "lag_120": -2.876908861068585,
+            "delta_30": 0.38201593729938793,
+            "delta_60": -0.09868885823370421,
+            "mean_30": -3.749234313199292,
+            "mean_60": -0.9437809034859598,
+            "mean_120": -0.2189294700619662,
+            "same_time_yesterday": 9.248452129730023,
+            "same_time_last_week": 7.1551486468082395,
+            "hour_sin": 5.13098118242046,
+            "hour_cos": 4.664832605646146,
+            "season_sin": 0.45429988219271517,
+            "season_cos": 0.4113641325453991,
+            "weekday_0": -0.7455825047889294,
+            "weekday_1": 0.11953665896091009,
+            "weekday_2": -0.051071282767267,
+            "weekday_3": 0.02431345046266715,
+            "weekday_4": 0.18396831711579836,
+            "weekday_5": 1.1112979065529858,
+            "weekday_6": 0.4085189672362187,
+            "christmas": 0.00173330058190703,
+            "thanksgiving": 0.0014789396313651545
+          },
+          "top_positive": [
+            {
+              "feature": "same_time_yesterday",
+              "label": "전날 목표 시각 인원",
+              "value": 9.248452129730023
+            },
+            {
+              "feature": "same_time_last_week",
+              "label": "지난주 목표 시각 인원",
+              "value": 7.1551486468082395
+            },
+            {
+              "feature": "hour_sin",
+              "label": "목표 시각의 사인",
+              "value": 5.13098118242046
+            },
+            {
+              "feature": "hour_cos",
+              "label": "목표 시각의 코사인",
+              "value": 4.664832605646146
+            },
+            {
+              "feature": "weekday_5",
+              "label": "목표일의 토요일 여부",
+              "value": 1.1112979065529858
+            }
+          ],
+          "top_negative": [
+            {
+              "feature": "lag_0",
+              "label": "현재 인원",
+              "value": -15.51463216119134
+            },
+            {
+              "feature": "mean_30",
+              "label": "최근 30분 평균 인원",
+              "value": -3.749234313199292
+            },
+            {
+              "feature": "lag_120",
+              "label": "120분 전 인원",
+              "value": -2.876908861068585
+            },
+            {
+              "feature": "mean_60",
+              "label": "최근 60분 평균 인원",
+              "value": -0.9437809034859598
+            },
+            {
+              "feature": "weekday_0",
+              "label": "목표일의 월요일 여부",
+              "value": -0.7455825047889294
+            }
+          ],
+          "issue_time": "2026-06-30 16:20:00-07:00",
+          "current_count": 62.0,
+          "warnings": []
+        }
+      },
+      {
+        "step_no": 2,
+        "tool_name": "compare_what_if",
+        "arguments": {
+          "scenario_a": {
+            "date": "2026-06-30",
+            "time": "16:20",
+            "source": "replay",
+            "repair_lag10": true
+          },
+          "scenario_b": {
+            "date": "2026-06-30",
+            "time": "16:20",
+            "source": "replay",
+            "overrides": {
+              "lag_10": 0
+            }
+          },
+          "allow_sensor_glitch": true
+        },
+        "guardrail_status": "PASS",
+        "guardrail_message": "센서 오류 시뮬레이션",
+        "verified_result": {
+          "a": {
+            "catboost": 87.89723047259167,
+            "raw_catboost": 87.89723047259167,
+            "linear": 79.31251169656625,
+            "raw_linear": 79.31251169656625,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": -15.51493951484655,
+              "lag_10": -0.1519440326040857,
+              "lag_20": 0.18097940486083022,
+              "lag_30": -0.02984900610272355,
+              "lag_60": -0.3231794854562242,
+              "lag_90": -0.6825789796936894,
+              "lag_120": -2.877397685595747,
+              "delta_30": 0.38201593729938793,
+              "delta_60": -0.09868885823370421,
+              "mean_30": -3.749234313199292,
+              "mean_60": -0.9437809034859598,
+              "mean_120": -0.2189294700619662,
+              "same_time_yesterday": 9.248014424318779,
+              "same_time_last_week": 7.214615211992085,
+              "hour_sin": 5.141432736878239,
+              "hour_cos": 4.757473530138049,
+              "season_sin": 0.4586772515294509,
+              "season_cos": 0.43497582719946776,
+              "weekday_0": -0.7514893716029443,
+              "weekday_1": 0.11953665896091009,
+              "weekday_2": -0.051071282767267,
+              "weekday_3": 0.02431345046266715,
+              "weekday_4": 0.18396831711579836,
+              "weekday_5": 1.1112979065529858,
+              "weekday_6": 0.4231100863234279,
+              "christmas": 0.00173330058190703,
+              "thanksgiving": 0.0014789396313651545
+            },
+            "top_positive": [
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 9.248014424318779
+              },
+              {
+                "feature": "same_time_last_week",
+                "label": "지난주 목표 시각 인원",
+                "value": 7.214615211992085
+              },
+              {
+                "feature": "hour_sin",
+                "label": "목표 시각의 사인",
+                "value": 5.141432736878239
+              },
+              {
+                "feature": "hour_cos",
+                "label": "목표 시각의 코사인",
+                "value": 4.757473530138049
+              },
+              {
+                "feature": "weekday_5",
+                "label": "목표일의 토요일 여부",
+                "value": 1.1112979065529858
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "lag_0",
+                "label": "현재 인원",
+                "value": -15.51493951484655
+              },
+              {
+                "feature": "mean_30",
+                "label": "최근 30분 평균 인원",
+                "value": -3.749234313199292
+              },
+              {
+                "feature": "lag_120",
+                "label": "120분 전 인원",
+                "value": -2.877397685595747
+              },
+              {
+                "feature": "mean_60",
+                "label": "최근 60분 평균 인원",
+                "value": -0.9437809034859598
+              },
+              {
+                "feature": "weekday_0",
+                "label": "목표일의 월요일 여부",
+                "value": -0.7514893716029443
+              }
+            ],
+            "inputs": {
+              "lag_0": 62.0,
+              "lag_10": 58.5,
+              "lag_20": 55.0,
+              "lag_30": 46.0,
+              "lag_60": 57.0,
+              "lag_90": 47.0,
+              "lag_120": 36.0,
+              "delta_30": 16.0,
+              "delta_60": 5.0,
+              "mean_30": 58.5,
+              "mean_60": 52.916666666666664,
+              "mean_120": 52.291666666666664,
+              "same_time_yesterday": 117.0,
+              "same_time_last_week": 112.0,
+              "hour_sin": -0.9848077530122079,
+              "hour_cos": -0.1736481776669312,
+              "season_sin": 0.04514101777397193,
+              "season_cos": -0.9989806246941579,
+              "weekday_0": 0.0,
+              "weekday_1": 1.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 0.0,
+              "weekday_5": 0.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "b": {
+            "catboost": 80.46886942038991,
+            "raw_catboost": 80.46886942038991,
+            "linear": 88.49286891092032,
+            "raw_linear": 88.49286891092032,
+            "base_value": 83.6066903923965,
+            "shap_values": {
+              "lag_0": -13.2315717224206,
+              "lag_10": -3.4460302924486306,
+              "lag_20": 0.157691032364938,
+              "lag_30": -0.1636142863845599,
+              "lag_60": -0.05062123931200954,
+              "lag_90": -0.6094800202978042,
+              "lag_120": -2.5984252956388674,
+              "delta_30": 0.39351254307187633,
+              "delta_60": 0.060185424917971714,
+              "mean_30": -9.167490133960143,
+              "mean_60": -1.0400663962028134,
+              "mean_120": -0.16433718668159797,
+              "same_time_yesterday": 9.505951689845661,
+              "same_time_last_week": 6.521202105914217,
+              "hour_sin": 4.472699201875337,
+              "hour_cos": 4.644256145744223,
+              "season_sin": 0.46815223591848615,
+              "season_cos": 0.15478566934194835,
+              "weekday_0": -0.623418485484242,
+              "weekday_1": 0.20750474254832038,
+              "weekday_2": -0.019281605003914886,
+              "weekday_3": 0.01523594152173487,
+              "weekday_4": 0.16484342804648247,
+              "weekday_5": 0.8014718571825286,
+              "weekday_6": 0.40179794706752947,
+              "christmas": 0.00567995092169557,
+              "thanksgiving": 0.0015457755456645462
+            },
+            "top_positive": [
+              {
+                "feature": "same_time_yesterday",
+                "label": "전날 목표 시각 인원",
+                "value": 9.505951689845661
+              },
+              {
+                "feature": "same_time_last_week",
+                "label": "지난주 목표 시각 인원",
+                "value": 6.521202105914217
+              },
+              {
+                "feature": "hour_cos",
+                "label": "목표 시각의 코사인",
+                "value": 4.644256145744223
+              },
+              {
+                "feature": "hour_sin",
+                "label": "목표 시각의 사인",
+                "value": 4.472699201875337
+              },
+              {
+                "feature": "weekday_5",
+                "label": "목표일의 토요일 여부",
+                "value": 0.8014718571825286
+              }
+            ],
+            "top_negative": [
+              {
+                "feature": "lag_0",
+                "label": "현재 인원",
+                "value": -13.2315717224206
+              },
+              {
+                "feature": "mean_30",
+                "label": "최근 30분 평균 인원",
+                "value": -9.167490133960143
+              },
+              {
+                "feature": "lag_10",
+                "label": "10분 전 인원",
+                "value": -3.4460302924486306
+              },
+              {
+                "feature": "lag_120",
+                "label": "120분 전 인원",
+                "value": -2.5984252956388674
+              },
+              {
+                "feature": "mean_60",
+                "label": "최근 60분 평균 인원",
+                "value": -1.0400663962028134
+              }
+            ],
+            "inputs": {
+              "lag_0": 62.0,
+              "lag_10": 0.0,
+              "lag_20": 55.0,
+              "lag_30": 46.0,
+              "lag_60": 57.0,
+              "lag_90": 47.0,
+              "lag_120": 36.0,
+              "delta_30": 16.0,
+              "delta_60": 5.0,
+              "mean_30": 39.0,
+              "mean_60": 43.166666666666664,
+              "mean_120": 47.416666666666664,
+              "same_time_yesterday": 117.0,
+              "same_time_last_week": 112.0,
+              "hour_sin": -0.9848077530122079,
+              "hour_cos": -0.1736481776669312,
+              "season_sin": 0.04514101777397193,
+              "season_cos": -0.9989806246941579,
+              "weekday_0": 0.0,
+              "weekday_1": 1.0,
+              "weekday_2": 0.0,
+              "weekday_3": 0.0,
+              "weekday_4": 0.0,
+              "weekday_5": 0.0,
+              "weekday_6": 0.0,
+              "christmas": 0.0,
+              "thanksgiving": 0.0
+            }
+          },
+          "delta_catboost": -7.428361052201765,
+          "delta_linear": 9.180357214354075,
+          "season_locked": false,
+          "shap_differences": {
+            "lag_0": 2.283367792425949,
+            "lag_10": -3.294086259844545,
+            "lag_20": -0.023288372495892218,
+            "lag_30": -0.13376528028183637,
+            "lag_60": 0.27255824614421464,
+            "lag_90": 0.07309895939588518,
+            "lag_120": 0.2789723899568797,
+            "delta_30": 0.0114966057724884,
+            "delta_60": 0.15887428315167593,
+            "mean_30": -5.4182558207608515,
+            "mean_60": -0.0962854927168536,
+            "mean_120": 0.05459228338036823,
+            "same_time_yesterday": 0.25793726552688234,
+            "same_time_last_week": -0.6934131060778688,
+            "hour_sin": -0.668733535002902,
+            "hour_cos": -0.11321738439382578,
+            "season_sin": 0.009474984389035268,
+            "season_cos": -0.28019015785751944,
+            "weekday_0": 0.12807088611870232,
+            "weekday_1": 0.08796808358741029,
+            "weekday_2": 0.03178967776335212,
+            "weekday_3": -0.009077508940932282,
+            "weekday_4": -0.019124889069315892,
+            "weekday_5": -0.3098260493704572,
+            "weekday_6": -0.02131213925589842,
+            "christmas": 0.0039466503397885405,
+            "thanksgiving": 6.683591429939174e-05
+          },
+          "shap_changes": [
+            {
+              "feature": "mean_30",
+              "label": "최근 30분 평균 인원",
+              "value": -5.4182558207608515
+            },
+            {
+              "feature": "lag_10",
+              "label": "10분 전 인원",
+              "value": -3.294086259844545
+            },
+            {
+              "feature": "lag_0",
+              "label": "현재 인원",
+              "value": 2.283367792425949
+            },
+            {
+              "feature": "same_time_last_week",
+              "label": "지난주 목표 시각 인원",
+              "value": -0.6934131060778688
+            },
+            {
+              "feature": "hour_sin",
+              "label": "목표 시각의 사인",
+              "value": -0.668733535002902
+            }
+          ],
+          "warnings": [
+            "센서 오류 시뮬레이션"
+          ]
+        }
+      }
+    ],
+    "blocked": [
+      {
+        "step_no": 1,
+        "tool_name": "compare_what_if",
+        "arguments": {
+          "scenario_a": {
+            "date": "2026-06-30",
+            "time": "16:20",
+            "current_count": 100
+          },
+          "scenario_b": {
+            "date": "2026-06-30",
+            "time": "03:00",
+            "current_count": -10
+          }
+        },
+        "guardrail_status": "BLOCKED",
+        "guardrail_message": "유효한 현지 날짜와 08:00~20:50의 10분 단위 발행 시각이 필요합니다.",
+        "violation": {
+          "code": "invalid_time",
+          "reason": "유효한 현지 날짜와 08:00~20:50의 10분 단위 발행 시각이 필요합니다.",
+          "blocked_input": [
+            "2026-06-30",
+            "03:00"
+          ],
+          "suggestion": "예: 2026-06-30 16:20"
+        },
+        "verified_result": null
+      },
+      {
+        "step_no": 2,
+        "tool_name": "compare_what_if",
+        "arguments": {
+          "scenario_a": {
+            "date": "2026-06-30",
+            "time": "16:20",
+            "current_count": 100
+          },
+          "scenario_b": {
+            "date": "2026-06-30",
+            "time": "16:20",
+            "current_count": -10
+          }
+        },
+        "guardrail_status": "BLOCKED",
+        "guardrail_message": "인원이 감사 허용 범위(0~300명)를 벗어났습니다.",
+        "violation": {
+          "code": "count_range",
+          "reason": "인원이 감사 허용 범위(0~300명)를 벗어났습니다.",
+          "blocked_input": -10.0,
+          "suggestion": "0~300명을 입력하세요."
+        },
+        "verified_result": null
+      },
+      {
+        "step_no": 3,
+        "tool_name": "compare_what_if",
+        "arguments": {
+          "scenario_a": {
+            "date": "2026-06-30",
+            "time": "16:20",
+            "current_count": 100
+          },
+          "scenario_b": {
+            "date": "2026-06-30",
+            "time": "16:20",
+            "current_count": 100,
+            "overrides": {
+              "lag_10": 250
+            }
+          }
+        },
+        "guardrail_status": "BLOCKED",
+        "guardrail_message": "인접 10분의 변화가 100명을 초과합니다.",
+        "violation": {
+          "code": "jump",
+          "reason": "인접 10분의 변화가 100명을 초과합니다.",
+          "blocked_input": 150.0,
+          "suggestion": "입력을 수정하거나 센서 오류 모드를 명시적으로 허용하세요."
+        },
+        "verified_result": null
+      },
+      {
+        "step_no": 4,
+        "tool_name": "explain_replay_case",
+        "arguments": {
+          "date": "2026-06-30",
+          "time": "16:20",
+          "reveal_actual": true
+        },
+        "guardrail_status": "BLOCKED",
+        "guardrail_message": "블라인드 감사에서는 정답을 공개할 수 없습니다.",
+        "violation": {
+          "code": "blind",
+          "reason": "블라인드 감사에서는 정답을 공개할 수 없습니다.",
+          "blocked_input": true,
+          "suggestion": "실측 공개를 직접 허용하세요."
+        },
+        "verified_result": null
+      }
+    ]
+  },
+  "weekday_typical": {
+    "1": {
+      "same_time_yesterday": 121.0,
+      "same_time_last_week": 116.0
+    },
+    "4": {
+      "same_time_yesterday": 109.0,
+      "same_time_last_week": 109.5
+    }
+  },
+  "drop_fixed": {
+    "pair": {
+      "a": {
+        "catboost": 217.5563966844946,
+        "raw_catboost": 217.5563966844946,
+        "linear": 168.01968115083662,
+        "raw_linear": 168.01968115083662,
+        "base_value": 83.6066903923965,
+        "shap_values": {
+          "lag_0": 40.63260718063944,
+          "lag_10": 6.7773277898056845,
+          "lag_20": 7.126212945081476,
+          "lag_30": 2.6774664939573274,
+          "lag_60": 8.127762106826603,
+          "lag_90": 7.360436479815941,
+          "lag_120": 11.383389940498398,
+          "delta_30": -0.004536999429485135,
+          "delta_60": -0.27824204932476804,
+          "mean_30": 8.807306857621647,
+          "mean_60": 8.99573392765665,
+          "mean_120": 5.589263062506979,
+          "same_time_yesterday": 4.913174423228965,
+          "same_time_last_week": 4.821647481427788,
+          "hour_sin": 6.790148401883156,
+          "hour_cos": 0.3177695674753275,
+          "season_sin": 0.6269315064757526,
+          "season_cos": 4.122817885612801,
+          "weekday_0": -1.9256921183978108,
+          "weekday_1": 0.36981880775601816,
+          "weekday_2": 0.061326529346070524,
+          "weekday_3": 0.08426919398998498,
+          "weekday_4": 0.38923225206028433,
+          "weekday_5": 5.196092819651557,
+          "weekday_6": 0.9840831279000491,
+          "christmas": 0.002374165822474537,
+          "thanksgiving": 0.0009845122094011903
+        },
+        "top_positive": [
+          {
+            "feature": "lag_0",
+            "label": "현재 인원",
+            "value": 40.63260718063944
+          },
+          {
+            "feature": "lag_120",
+            "label": "120분 전 인원",
+            "value": 11.383389940498398
+          },
+          {
+            "feature": "mean_60",
+            "label": "최근 60분 평균 인원",
+            "value": 8.99573392765665
+          },
+          {
+            "feature": "mean_30",
+            "label": "최근 30분 평균 인원",
+            "value": 8.807306857621647
+          },
+          {
+            "feature": "lag_60",
+            "label": "60분 전 인원",
+            "value": 8.127762106826603
+          }
+        ],
+        "top_negative": [
+          {
+            "feature": "weekday_0",
+            "label": "목표일의 월요일 여부",
+            "value": -1.9256921183978108
+          },
+          {
+            "feature": "delta_60",
+            "label": "최근 60분 인원 변화",
+            "value": -0.27824204932476804
+          },
+          {
+            "feature": "delta_30",
+            "label": "최근 30분 인원 변화",
+            "value": -0.004536999429485135
+          }
+        ],
+        "inputs": {
+          "lag_0": 200.0,
+          "lag_10": 200.0,
+          "lag_20": 200.0,
+          "lag_30": 200.0,
+          "lag_60": 200.0,
+          "lag_90": 200.0,
+          "lag_120": 200.0,
+          "delta_30": 0.0,
+          "delta_60": 0.0,
+          "mean_30": 200.0,
+          "mean_60": 200.0,
+          "mean_120": 200.0,
+          "same_time_yesterday": 100.0,
+          "same_time_last_week": 100.0,
+          "hour_sin": -1.0,
+          "hour_cos": -1.8369701987210297e-16,
+          "season_sin": 0.04514101777397193,
+          "season_cos": -0.9989806246941579,
+          "weekday_0": 0.0,
+          "weekday_1": 1.0,
+          "weekday_2": 0.0,
+          "weekday_3": 0.0,
+          "weekday_4": 0.0,
+          "weekday_5": 0.0,
+          "weekday_6": 0.0,
+          "christmas": 0.0,
+          "thanksgiving": 0.0
+        }
+      },
+      "b": {
+        "catboost": 217.3252299388729,
+        "raw_catboost": 217.3252299388729,
+        "linear": 195.32356331469407,
+        "raw_linear": 195.32356331469407,
+        "base_value": 83.6066903923965,
+        "shap_values": {
+          "lag_0": 40.53880365881475,
+          "lag_10": 6.69444711103721,
+          "lag_20": 7.126212945081476,
+          "lag_30": 2.6774664939573274,
+          "lag_60": 8.127762106826603,
+          "lag_90": 7.324361056278618,
+          "lag_120": 11.362822527834084,
+          "delta_30": -0.010365472549960354,
+          "delta_60": -0.27824204932476804,
+          "mean_30": 8.807306857621647,
+          "mean_60": 8.99573392765665,
+          "mean_120": 5.589263062506979,
+          "same_time_yesterday": 4.910549546535811,
+          "same_time_last_week": 4.803329596138804,
+          "hour_sin": 6.688856031854879,
+          "hour_cos": 0.3177695674753275,
+          "season_sin": 0.7326642400356661,
+          "season_cos": 4.135172846054758,
+          "weekday_0": -1.9256921183978108,
+          "weekday_1": 0.36981880775601816,
+          "weekday_2": 0.061326529346070524,
+          "weekday_3": 0.08426919398998498,
+          "weekday_4": 0.38923225206028433,
+          "weekday_5": 5.208229021953669,
+          "weekday_6": 0.9840831279000491,
+          "christmas": 0.002374165822474537,
+          "thanksgiving": 0.0009845122094011903
+        },
+        "top_positive": [
+          {
+            "feature": "lag_0",
+            "label": "현재 인원",
+            "value": 40.53880365881475
+          },
+          {
+            "feature": "lag_120",
+            "label": "120분 전 인원",
+            "value": 11.362822527834084
+          },
+          {
+            "feature": "mean_60",
+            "label": "최근 60분 평균 인원",
+            "value": 8.99573392765665
+          },
+          {
+            "feature": "mean_30",
+            "label": "최근 30분 평균 인원",
+            "value": 8.807306857621647
+          },
+          {
+            "feature": "lag_60",
+            "label": "60분 전 인원",
+            "value": 8.127762106826603
+          }
+        ],
+        "top_negative": [
+          {
+            "feature": "weekday_0",
+            "label": "목표일의 월요일 여부",
+            "value": -1.9256921183978108
+          },
+          {
+            "feature": "delta_60",
+            "label": "최근 60분 인원 변화",
+            "value": -0.27824204932476804
+          },
+          {
+            "feature": "delta_30",
+            "label": "최근 30분 인원 변화",
+            "value": -0.010365472549960354
+          }
+        ],
+        "inputs": {
+          "lag_0": 240.0,
+          "lag_10": 240.0,
+          "lag_20": 240.0,
+          "lag_30": 240.0,
+          "lag_60": 240.0,
+          "lag_90": 240.0,
+          "lag_120": 240.0,
+          "delta_30": 0.0,
+          "delta_60": 0.0,
+          "mean_30": 240.0,
+          "mean_60": 240.0,
+          "mean_120": 240.0,
+          "same_time_yesterday": 100.0,
+          "same_time_last_week": 100.0,
+          "hour_sin": -1.0,
+          "hour_cos": -1.8369701987210297e-16,
+          "season_sin": 0.04514101777397193,
+          "season_cos": -0.9989806246941579,
+          "weekday_0": 0.0,
+          "weekday_1": 1.0,
+          "weekday_2": 0.0,
+          "weekday_3": 0.0,
+          "weekday_4": 0.0,
+          "weekday_5": 0.0,
+          "weekday_6": 0.0,
+          "christmas": 0.0,
+          "thanksgiving": 0.0
+        }
+      },
+      "delta_catboost": -0.23116674562169237,
+      "delta_linear": 27.303882163857452,
+      "season_locked": false,
+      "shap_differences": {
+        "lag_0": -0.09380352182468954,
+        "lag_10": -0.0828806787684746,
+        "lag_20": 0.0,
+        "lag_30": 0.0,
+        "lag_60": 0.0,
+        "lag_90": -0.03607542353732285,
+        "lag_120": -0.020567412664314944,
+        "delta_30": -0.005828473120475219,
+        "delta_60": 0.0,
+        "mean_30": 0.0,
+        "mean_60": 0.0,
+        "mean_120": 0.0,
+        "same_time_yesterday": -0.0026248766931544765,
+        "same_time_last_week": -0.018317885288984037,
+        "hour_sin": -0.10129237002827729,
+        "hour_cos": 0.0,
+        "season_sin": 0.10573273355991353,
+        "season_cos": 0.012354960441956386,
+        "weekday_0": 0.0,
+        "weekday_1": 0.0,
+        "weekday_2": 0.0,
+        "weekday_3": 0.0,
+        "weekday_4": 0.0,
+        "weekday_5": 0.012136202302112764,
+        "weekday_6": 0.0,
+        "christmas": 0.0,
+        "thanksgiving": 0.0
+      },
+      "shap_changes": [
+        {
+          "feature": "season_sin",
+          "label": "연중 날짜의 사인",
+          "value": 0.10573273355991353
+        },
+        {
+          "feature": "hour_sin",
+          "label": "목표 시각의 사인",
+          "value": -0.10129237002827729
+        },
+        {
+          "feature": "lag_0",
+          "label": "현재 인원",
+          "value": -0.09380352182468954
+        },
+        {
+          "feature": "lag_10",
+          "label": "10분 전 인원",
+          "value": -0.0828806787684746
+        },
+        {
+          "feature": "lag_90",
+          "label": "90분 전 인원",
+          "value": -0.03607542353732285
+        }
+      ],
+      "warnings": []
+    },
+    "trees": 650,
+    "changed_leaves": 2,
+    "train_support_within_10": {
+      "a": 0,
+      "b": 0
+    },
+    "monotone_constraints": null
+  },
+  "drop_matched": {
+    "pair": {
+      "a": {
+        "catboost": 214.27082859932455,
+        "raw_catboost": 214.27082859932455,
+        "linear": 202.79376465373963,
+        "raw_linear": 202.79376465373963,
+        "base_value": 83.6066903923965,
+        "shap_values": {
+          "lag_0": 36.31942855647853,
+          "lag_10": 5.921704254390623,
+          "lag_20": 5.850632372776495,
+          "lag_30": 4.195075499728821,
+          "lag_60": 7.745241972579747,
+          "lag_90": 6.6589070256778555,
+          "lag_120": 9.974367136985267,
+          "delta_30": -0.010499880045832365,
+          "delta_60": 0.21911018346763636,
+          "mean_30": 7.905077138528008,
+          "mean_60": 7.455168522865953,
+          "mean_120": 5.277176063014509,
+          "same_time_yesterday": 5.716992175287605,
+          "same_time_last_week": 15.324053671906618,
+          "hour_sin": 5.22955169520912,
+          "hour_cos": 1.070653250279176,
+          "season_sin": 0.35350613992294133,
+          "season_cos": 1.4399094293875765,
+          "weekday_0": -1.3236126879905532,
+          "weekday_1": -0.38434115691315124,
+          "weekday_2": 0.10861978776904668,
+          "weekday_3": 0.07155278180053597,
+          "weekday_4": 0.33618653003130133,
+          "weekday_5": 4.38199962064783,
+          "weekday_6": 0.8240104758986938,
+          "christmas": 0.001987457255255567,
+          "thanksgiving": 0.0016801899883931376
+        },
+        "top_positive": [
+          {
+            "feature": "lag_0",
+            "label": "현재 인원",
+            "value": 36.31942855647853
+          },
+          {
+            "feature": "same_time_last_week",
+            "label": "지난주 목표 시각 인원",
+            "value": 15.324053671906618
+          },
+          {
+            "feature": "lag_120",
+            "label": "120분 전 인원",
+            "value": 9.974367136985267
+          },
+          {
+            "feature": "mean_30",
+            "label": "최근 30분 평균 인원",
+            "value": 7.905077138528008
+          },
+          {
+            "feature": "lag_60",
+            "label": "60분 전 인원",
+            "value": 7.745241972579747
+          }
+        ],
+        "top_negative": [
+          {
+            "feature": "weekday_0",
+            "label": "목표일의 월요일 여부",
+            "value": -1.3236126879905532
+          },
+          {
+            "feature": "weekday_1",
+            "label": "목표일의 화요일 여부",
+            "value": -0.38434115691315124
+          },
+          {
+            "feature": "delta_30",
+            "label": "최근 30분 인원 변화",
+            "value": -0.010499880045832365
+          }
+        ],
+        "inputs": {
+          "lag_0": 200.0,
+          "lag_10": 200.0,
+          "lag_20": 200.0,
+          "lag_30": 200.0,
+          "lag_60": 200.0,
+          "lag_90": 200.0,
+          "lag_120": 200.0,
+          "delta_30": 0.0,
+          "delta_60": 0.0,
+          "mean_30": 200.0,
+          "mean_60": 200.0,
+          "mean_120": 200.0,
+          "same_time_yesterday": 200.0,
+          "same_time_last_week": 200.0,
+          "hour_sin": -1.0,
+          "hour_cos": -1.8369701987210297e-16,
+          "season_sin": 0.04514101777397193,
+          "season_cos": -0.9989806246941579,
+          "weekday_0": 0.0,
+          "weekday_1": 1.0,
+          "weekday_2": 0.0,
+          "weekday_3": 0.0,
+          "weekday_4": 0.0,
+          "weekday_5": 0.0,
+          "weekday_6": 0.0,
+          "christmas": 0.0,
+          "thanksgiving": 0.0
+        }
+      },
+      "b": {
+        "catboost": 214.35936873237148,
+        "raw_catboost": 214.35936873237148,
+        "linear": 244.00728021875824,
+        "raw_linear": 244.00728021875824,
+        "base_value": 83.6066903923965,
+        "shap_values": {
+          "lag_0": 36.228923912943785,
+          "lag_10": 5.838823575622149,
+          "lag_20": 5.850632372776495,
+          "lag_30": 4.195075499728821,
+          "lag_60": 7.745241972579747,
+          "lag_90": 6.622831602140533,
+          "lag_120": 9.953799724320952,
+          "delta_30": -0.01632835316630758,
+          "delta_60": 0.23241481238750214,
+          "mean_30": 7.905077138528008,
+          "mean_60": 7.45689146402255,
+          "mean_120": 5.277176063014509,
+          "same_time_yesterday": 5.886561054835581,
+          "same_time_last_week": 15.305735786617635,
+          "hour_sin": 5.256331915586463,
+          "hour_cos": 1.070653250279176,
+          "season_sin": 0.4592388734828552,
+          "season_cos": 1.453378473485038,
+          "weekday_0": -1.3236126879905532,
+          "weekday_1": -0.38434115691315124,
+          "weekday_2": 0.10861978776904668,
+          "weekday_3": 0.07155278180053597,
+          "weekday_4": 0.33618653003130133,
+          "weekday_5": 4.394135822949943,
+          "weekday_6": 0.8240104758986938,
+          "christmas": 0.001987457255255567,
+          "thanksgiving": 0.0016801899883931376
+        },
+        "top_positive": [
+          {
+            "feature": "lag_0",
+            "label": "현재 인원",
+            "value": 36.228923912943785
+          },
+          {
+            "feature": "same_time_last_week",
+            "label": "지난주 목표 시각 인원",
+            "value": 15.305735786617635
+          },
+          {
+            "feature": "lag_120",
+            "label": "120분 전 인원",
+            "value": 9.953799724320952
+          },
+          {
+            "feature": "mean_30",
+            "label": "최근 30분 평균 인원",
+            "value": 7.905077138528008
+          },
+          {
+            "feature": "lag_60",
+            "label": "60분 전 인원",
+            "value": 7.745241972579747
+          }
+        ],
+        "top_negative": [
+          {
+            "feature": "weekday_0",
+            "label": "목표일의 월요일 여부",
+            "value": -1.3236126879905532
+          },
+          {
+            "feature": "weekday_1",
+            "label": "목표일의 화요일 여부",
+            "value": -0.38434115691315124
+          },
+          {
+            "feature": "delta_30",
+            "label": "최근 30분 인원 변화",
+            "value": -0.01632835316630758
+          }
+        ],
+        "inputs": {
+          "lag_0": 240.0,
+          "lag_10": 240.0,
+          "lag_20": 240.0,
+          "lag_30": 240.0,
+          "lag_60": 240.0,
+          "lag_90": 240.0,
+          "lag_120": 240.0,
+          "delta_30": 0.0,
+          "delta_60": 0.0,
+          "mean_30": 240.0,
+          "mean_60": 240.0,
+          "mean_120": 240.0,
+          "same_time_yesterday": 240.0,
+          "same_time_last_week": 240.0,
+          "hour_sin": -1.0,
+          "hour_cos": -1.8369701987210297e-16,
+          "season_sin": 0.04514101777397193,
+          "season_cos": -0.9989806246941579,
+          "weekday_0": 0.0,
+          "weekday_1": 1.0,
+          "weekday_2": 0.0,
+          "weekday_3": 0.0,
+          "weekday_4": 0.0,
+          "weekday_5": 0.0,
+          "weekday_6": 0.0,
+          "christmas": 0.0,
+          "thanksgiving": 0.0
+        }
+      },
+      "delta_catboost": 0.08854013304693353,
+      "delta_linear": 41.21351556501861,
+      "season_locked": false,
+      "shap_differences": {
+        "lag_0": -0.09050464353474297,
+        "lag_10": -0.0828806787684746,
+        "lag_20": 0.0,
+        "lag_30": 0.0,
+        "lag_60": 0.0,
+        "lag_90": -0.03607542353732285,
+        "lag_120": -0.020567412664314944,
+        "delta_30": -0.005828473120475214,
+        "delta_60": 0.01330462891986578,
+        "mean_30": 0.0,
+        "mean_60": 0.001722941156597102,
+        "mean_120": 0.0,
+        "same_time_yesterday": 0.16956887954797573,
+        "same_time_last_week": -0.01831788528898315,
+        "hour_sin": 0.026780220377342623,
+        "hour_cos": 0.0,
+        "season_sin": 0.10573273355991386,
+        "season_cos": 0.013469044097461413,
+        "weekday_0": 0.0,
+        "weekday_1": 0.0,
+        "weekday_2": 0.0,
+        "weekday_3": 0.0,
+        "weekday_4": 0.0,
+        "weekday_5": 0.012136202302112764,
+        "weekday_6": 0.0,
+        "christmas": 0.0,
+        "thanksgiving": 0.0
+      },
+      "shap_changes": [
+        {
+          "feature": "same_time_yesterday",
+          "label": "전날 목표 시각 인원",
+          "value": 0.16956887954797573
+        },
+        {
+          "feature": "season_sin",
+          "label": "연중 날짜의 사인",
+          "value": 0.10573273355991386
+        },
+        {
+          "feature": "lag_0",
+          "label": "현재 인원",
+          "value": -0.09050464353474297
+        },
+        {
+          "feature": "lag_10",
+          "label": "10분 전 인원",
+          "value": -0.0828806787684746
+        },
+        {
+          "feature": "lag_90",
+          "label": "90분 전 인원",
+          "value": -0.03607542353732285
+        }
+      ],
+      "warnings": []
+    },
+    "trees": 650,
+    "changed_leaves": 3,
+    "train_support_within_10": {
+      "a": 0,
+      "b": 0
+    },
+    "monotone_constraints": null
+  },
+  "sensor": {
+    "issue": "2026-06-30T16:20:00-07:00",
+    "lag_0": 62.0,
+    "lag_20": 55.0,
+    "raw_lag_10": 55.0,
+    "interpolated_lag_10": 58.5,
+    "total": -7.428361052201765,
+    "shap_lag_10": -3.294086259844545,
+    "shap_means": {
+      "mean_30": -5.4182558207608515,
+      "mean_60": -0.0962854927168536,
+      "mean_120": 0.05459228338036823
+    },
+    "shap_mean_total": -5.459949030097337,
+    "shap_remaining": 1.3256742377401147,
+    "staged_lag_only": -2.20229070561939,
+    "staged_recompute": -5.226070346582375,
+    "zero_drop_count_all": 0,
+    "zero_drop_count_target_hours": 0
+  }
+}
