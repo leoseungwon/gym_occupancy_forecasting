@@ -13,7 +13,6 @@ UC 버클리 RSF 웨이트룸의 10분 단위 센서 기록에서 한 시간 뒤
 | `dist/` | FastAPI가 제공하는 웹 화면 |
 | `artifacts/`, `figures/` | 저장 모델과 검증 결과, 보고서에 사용한 그림 |
 | `scripts/`, `tests/` | 재현 스크립트, API·감사 테스트 |
-| `docs/AI_USAGE.md` | AI 활용 내역 |
 
 ## 설치와 웹 시연
 
