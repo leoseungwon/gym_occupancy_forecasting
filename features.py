@@ -62,7 +62,7 @@ def _inputs(counts, yesterday, last_week):
         x[f"lag_{lag * 10}"] = counts.shift(lag)
     x["delta_30"] = x["lag_0"] - x["lag_30"]
     x["delta_60"] = x["lag_0"] - x["lag_60"]
-    # 10분 단위 관측 3·6·12칸(30·60·120분 분량) 이동평균
+    # 10분 단위 관측 3·6·12개 시점(30·60·120분 분량) 이동평균
     x["mean_30"] = counts.rolling(3).mean()
     x["mean_60"] = counts.rolling(6).mean()
     x["mean_120"] = counts.rolling(12).mean()
@@ -90,7 +90,7 @@ def build_frame(counts):
     x = _inputs(counts, past_same_local_time(counts, targets, 1),
                 past_same_local_time(counts, targets, 7))
     y = counts.reindex(counts.index + HORIZON).to_numpy()
-    # 7개 lag 외에도 최근 2시간 양 끝을 포함한 13칸이 연속 관측되어야 합니다.
+    # 7개 lag 외에도 최근 2시간 양 끝을 포함한 13개 시점이 연속으로 관측되어야 합니다.
     complete = x.notna().all(axis=1) & counts.rolling(13).count().eq(13) & np.isfinite(y)
     hours = (9 <= targets.hour) & (targets.hour < 22)
     eligible = complete & hours
@@ -99,7 +99,7 @@ def build_frame(counts):
 
 def split(x, y, start, stop):
     beginning, ending = (pd.Timestamp(day, tz=TZ).tz_convert("UTC") for day in (start, stop))
-    # 발행 시각이 학습에 속해도 정답이 다음 기간에 걸치면 제외합니다.
+    # 기준 시각이 학습에 속해도 정답이 다음 기간에 걸치면 제외합니다.
     mask = (x.index >= beginning) & (x.index + HORIZON < ending)
     return x.loc[mask], y.loc[mask]
 
@@ -107,10 +107,10 @@ def split(x, y, start, stop):
 def issue_time(value):
     ts = pd.Timestamp(value)
     if pd.isna(ts) or ts.minute % 10 or ts.second or ts.microsecond or ts.nanosecond:
-        raise ValueError("발행 시각은 10분 단위로 입력해 주세요.")
+        raise ValueError("기준 시각은 10분 단위로 입력해 주세요.")
     local = ts.tz_convert(TZ) if ts.tzinfo else ts
     if not 8 <= local.hour < 21:
-        raise ValueError("발행 시각은 현지 08:00~20:50, 목표 시각은 09:00~21:50입니다.")
+        raise ValueError("기준 시각은 현지 08:00~20:50, 목표 시각은 09:00~21:50입니다.")
     return local if local.tzinfo else local.tz_localize(TZ)
 
 

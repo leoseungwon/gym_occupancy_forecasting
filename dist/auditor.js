@@ -33,7 +33,7 @@
       li.append(node('small',data.mode==='offline' ? '저장된 도구 선택' : 'LLM 도구 선택'), node('p',s.tool_name),badge,node('p',s.guardrail_message));
       if(s.verified_result) diagram(li,s.verified_result);
       const detail=node('details','');
-      detail.append(node('summary','호출 조건과 원시 수치'),node('pre',JSON.stringify({arguments:s.arguments,result:s.verified_result,violation:s.violation},null,2)));
+      detail.append(node('summary','실험 조건과 계산 결과'),node('pre',JSON.stringify({arguments:s.arguments,result:s.verified_result,violation:s.violation},null,2)));
       li.append(detail);trace.append(li);
     }
     for (const event of data.guardrail_events.filter(e=>!e.step_no))

@@ -44,7 +44,7 @@ class Auditor:
         try:
             return build_replay_features(self.counts, stamp)
         except ValueError as exc:
-            block("missing_history", str(exc), str(stamp), "관측이 완비된 발행 시각을 선택하세요.")
+            block("missing_history", str(exc), str(stamp), "관측이 완비된 기준 시각을 선택하세요.")
 
     def explanation(self, row):
         raw = float(self.model.predict(row, thread_count=1)[0])

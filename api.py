@@ -39,7 +39,7 @@ class Issue(BaseModel):
     @classmethod
     def valid_slot(cls, value):
         if value not in TIMES:
-            raise ValueError("현지 08:00~20:50 사이의 10분 단위 발행 시각을 선택해 주세요.")
+            raise ValueError("현지 08:00~20:50 사이의 10분 단위 기준 시각을 선택해 주세요.")
         return value
 
     def timestamp(self):
@@ -102,7 +102,7 @@ async def invalid_request(request, exc):
     error = exc.errors()[0]
     field = str(error["loc"][-1])
     if field == "time":
-        detail = "발행 시각은 현지 08:00~20:50 사이 10분 단위입니다."
+        detail = "기준 시각은 현지 08:00~20:50 사이 10분 단위입니다."
     elif field == "date":
         detail = "날짜는 YYYY-MM-DD 형식으로 입력해 주세요."
     elif field in LiveIssue.model_fields:
@@ -160,7 +160,7 @@ def replay(payload: Issue, request: Request):
     # 정답은 모델 호출이 끝난 뒤에 별도로 조회합니다.
     future = state.counts.reindex(pd.date_range(issue, periods=7, freq="10min")[1:])
     if future.isna().any():
-        raise HTTPException(422, "발행 후 1시간의 실측이 누락되어 비교할 수 없습니다.")
+        raise HTTPException(422, "기준 시각에서 한 시간 뒤의 실측값이 없어 비교할 수 없습니다.")
     actual = float(future.iloc[-1])
     return {**response, "history_series": series_points(history), "actual_reveal": {
         "actual_count": actual, "actual_grade": classify_grade(actual, state.meta["grade_cuts"]),

@@ -69,7 +69,7 @@ def load_counts(path, refresh):
         "rows": len(csv),
         "firstUtc": counts.index.min().isoformat(),
         "lastUtc": counts.index.max().isoformat(),
-        # missingSlots는 10분 격자로 펼친 후 채워지지 않은 칸 수입니다.
+        # missingSlots는 10분 간격으로 확인했을 때 관측값이 없는 시각의 수입니다.
         "missingSlots": int(counts.isna().sum()),
         # between은 양 끝을 포함하며 ~는 참과 거짓을 뒤집습니다. low/high 불일치는 집계만 하고 이 조건으로 행을 버리지 않습니다.
         "countOutsideBounds": int((~csv["count"].between(csv["low"], csv["high"])).sum()),
@@ -173,7 +173,7 @@ def boosting_cv(x, y):
         for start, stop in zip(boundaries, boundaries[1:]):
             # 학습 시작일은 고정하고 검증 시작 직전까지 과거 기록을 누적합니다.
             train_x, train_y = split(x, y, START, start)
-            # split은 발행 시각과 60분 뒤 정답 시각이 모두 이 반기에 들어오는 행만 남깁니다.
+            # split은 기준 시각과 60분 뒤 정답 시각이 모두 이 반기에 들어오는 행만 남깁니다.
             valid_x, valid_y = split(x, y, start, stop)
             scores[start] = {}
             for name, candidate in candidates.items():
@@ -219,7 +219,7 @@ def period(x, y, dates, estimates):
     return {"n": len(x), "start": dates[0], "endExclusive": dates[1], "scores": score(y, estimates)}
 
 
-# 히트맵은 2025년 원본 관측을 요약하는 탐색 결과입니다. 최종 평가 표본을 따로 채점하는 작업과 구분합니다.
+# 히트맵은 2025년 원본 관측을 요약하는 탐색 결과입니다. 최종 평가 표본을 따로 평가하는 작업과 구분합니다.
 def weekday_heatmap(counts):
     local = counts.index.tz_convert(TZ)
     base = counts[(local.year == 2025) & (local.hour >= 7) & (local.hour < 23)]
@@ -253,7 +253,7 @@ def replay_days(counts, x_test, test_estimates, winner):
             by_minute[minute] = None if pd.isna(count) else int(count)
         # 그 날짜의 관측 인덱스와 예측을 맞추고, 예측이 없는 시각은 건너뜁니다.
         rows = forecasts.reindex(samples.index).dropna()
-        # 예측 한 건의 저장 형식은 발행 시각을 키로 하는 [모델 예측, 지난주 인원]입니다. 모델 예측은 웹용으로만 두 자리 반올림합니다.
+        # 예측 한 건의 저장 형식은 기준 시각을 키로 사용하는 [모델 예측, 지난주 인원]입니다. 모델 예측은 웹용으로만 두 자리 반올림합니다.
         offers = {
             ts.tz_convert(TZ).strftime("%H:%M"): [
                 round(row.model, 2),

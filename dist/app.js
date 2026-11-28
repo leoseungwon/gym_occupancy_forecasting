@@ -117,7 +117,7 @@
     const axis = ticks.map(([i,label])=>`<text x="${x(i)}" y="238" text-anchor="middle">${label}</text>`).join('');
     const line = visible.map((p,i)=>[x(i),y(p.count)].join(',')).join(' ');
     const endY = y(result.predicted_count);
-    plot.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="발행 전 2시간 인원과 한 시간 뒤 예측">
+    plot.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="기준 시각까지 두 시간의 인원과 한 시간 뒤 예측">
       <rect x="${x(12)}" y="22" width="${right-x(12)}" height="${bottom-22}" fill="#eef7f5"/>
       <g fill="#506079" font-size="12" font-family="inherit"><text x="1" y="13">인원 (명)</text>${grid}${axis}</g>
       <line x1="${x(12)}" x2="${x(12)}" y1="22" y2="${bottom}" stroke="#74838a" stroke-dasharray="4 4"/>
@@ -132,10 +132,10 @@
     table.className = 'heatmap';
     const heading = values[0].map((_, index) =>
       '<th scope="col"><span class="hour-label">' + (firstHour + index) + '</span></th>').join('');
-    // day는 행(요일), hour는 열(시각 오프셋)입니다. 평균 인원이 많으면 칸의 색이 진해집니다.
+    // day는 행(요일), hour는 열(시각 오프셋)입니다. 평균 인원이 많으면 해당 구간의 색이 진해집니다.
     const rows = values.map((hours, day) => {
       const cells = hours.map((value, hour) => {
-        const label = weekdayNames[day] + '요일 ' + (firstHour + hour) + '시대 평균 ' + decimalPeople(value);
+        const label = weekdayNames[day] + '요일 ' + (firstHour + hour) + '시 구간 평균 ' + decimalPeople(value);
         return `<td><span class="cell" style="--intensity:${Math.min(100, value / 1.2)}%" title="${label}"><span class="sr-only">${label}</span></span></td>`;
       });
       return '<tr><th scope="row" class="row-label">' + weekdayNames[day] + '</th>' + cells.join('') + '</tr>';

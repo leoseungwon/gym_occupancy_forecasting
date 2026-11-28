@@ -75,14 +75,14 @@ def validate(name, arguments):
     except ValidationError as exc:
         error = exc.errors()[0]
         block("invalid_schema", f"허용하지 않는 항목 또는 값입니다 ({'.'.join(map(str,error['loc']))}).",
-              arguments, "원시 인원과 발행 시각만 지정하고 스윕은 1~15점으로 제한하세요.")
+              arguments, "원시 인원과 기준 시각만 지정하고 스윕은 1~15개 지점에서만 비교하세요.")
 
 
 def moment(args):
     try:
         return issue_time(args.date + " " + args.time)
     except (ValueError, OverflowError) as exc:
-        block("invalid_time", "유효한 현지 날짜와 08:00~20:50의 10분 단위 발행 시각이 필요합니다.",
+        block("invalid_time", "유효한 현지 날짜와 08:00~20:50의 10분 단위 기준 시각이 필요합니다.",
               [args.date, args.time], "예: 2026-06-30 16:20")
 
 

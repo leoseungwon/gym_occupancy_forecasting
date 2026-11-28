@@ -7,7 +7,7 @@ UC 버클리 RSF 웨이트룸의 10분 단위 센서 기록에서 한 시간 뒤
 | 경로 | 내용 |
 |---|---|
 | `gym_occupancy_forecasting.ipynb` | 전처리, 검증, 최종 평가 및 결과 해석. 실행 결과 포함 |
-| `data/` | RSF 센서 스냅샷과 이전 주제의 PR 곡선 재현용 점수표 |
+| `data/` | RSF 센서 기록과 이전 주제의 PR 곡선 재현용 점수표 |
 | `api.py`, `features.py`, `train.py` | 서버, 입력 변수 처리, 학습·모델 내보내기 |
 | `auditor_*.py`, `audit_presets.py`, `guardrails.py` | 감사 도구, 고정 실험, 입력 검사 |
 | `dist/` | FastAPI가 제공하는 웹 화면 |
@@ -40,7 +40,7 @@ python -m pytest -q
 
 웹 시연의 감사 화면은 키 없이 저장된 프리셋을 보여 준다. 프리셋을 로컬 모델에서 다시 계산하려면 `python audit_presets.py`를 실행한다.
 
-웹앱에서 자유 질문을 쓰려면 `.env.example`을 `.env`로 복사하고 `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `LLM_MODEL`에 사용할 제공자의 값과 모델을 설정한 뒤 서버를 재시작한다. 실험에서는 Google의 호환 주소 `https://generativelanguage.googleapis.com/v1beta/openai`와 `gemini-2.5-flash`를 사용하였다. `python scripts/capture_live_audit.py --provider gemini --case domain`은 `GEMINI_API_KEY`와 `GEMINI_MODEL`을 읽어 급변 입력 재계획 실험을 실행한다. 제출 기록은 `artifacts/audit_live_domain.json`에 있다.
+웹앱에서 자유 질문을 쓰려면 `.env.example`을 `.env`로 복사하고 `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `LLM_MODEL`에 사용할 API 키와 서버 주소, 모델 이름을 입력한 뒤 서버를 재시작한다. 실험에서는 Google의 호환 주소 `https://generativelanguage.googleapis.com/v1beta/openai`와 `gemini-2.5-flash`를 사용하였다. `python scripts/capture_live_audit.py --provider gemini --case domain`은 `GEMINI_API_KEY`와 `GEMINI_MODEL`을 읽어 급변 입력 재계획 실험을 실행한다. 제출 기록은 `artifacts/audit_live_domain.json`에 있다.
 
 ## 데이터 출처
 

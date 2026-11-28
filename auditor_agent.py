@@ -12,14 +12,14 @@ from audit_presets import ART, PRESETS, ROOT, step
 from guardrails import MAX_CALLS, SCHEMAS
 
 DESCRIPTIONS = {
-    "explain_replay_case":"발행 시점의 CatBoost·선형 예측과 전체 SHAP. 기본 블라인드.",
-    "compare_what_if":"A와 B의 예측과 SHAP 차이(B-A). flat은 2시간 현재값 고정, 전날·전주는 기본 100. replay는 실제 과거 이력. overrides에는 10분 간격 원시값만 허용. repair_lag10은 양옆 보간. lock_season_to_a는 두 조건의 계절 값을 같게 유지.",
-    "run_stress_sweep":"하루 최대 15개 인원 조건 비교. flat은 최근 13칸 전체 변경. reference_mode는 과거 두 참조를 100으로 고정하거나 각 스윕의 현재 인원과 맞춤.",
+    "explain_replay_case":"예측 시점의 CatBoost·선형 예측과 전체 SHAP. 기본 블라인드.",
+    "compare_what_if":"A와 B의 예측과 SHAP 차이(B-A). flat은 최근 2시간 인원을 일정하게 두며, 전날과 지난주 인원의 기본값은 100명. replay는 실제 과거 이력. overrides에는 10분 간격 원시값만 허용. repair_lag10은 양옆 보간. lock_season_to_a는 두 조건의 계절 값을 같게 유지.",
+    "run_stress_sweep":"하루 최대 15개 인원 조건 비교. flat은 최근 13개 시점의 관측값을 함께 변경. reference_mode는 과거 두 참조를 100으로 고정하거나 각 스윕의 현재 인원과 맞춤.",
     "query_test_error_slice":"고정 테스트셋의 지정 구간 통계. 오후 사전 정의 구간과 실측 급증·급락 구간을 지원.",
 }
-SYSTEM = """너는 한국어로 답하는 모델 감사자다. 사용자 가설을 실험 가능한 조건으로 옮겨 도구를 호출하고, 앞 결과를 보고 필요한 다음 실험을 선택하라. 최대 다섯 번이다. 각 실험 사실과 모든 예측 인원·오차·SHAP은 도구 실행 결과만 인용하라. 추측·암산 금지. SHAP은 기저값과 변수 기여로 설명하고 원인으로 단정하지 마라. 서로 다른 날짜는 계절 피처도 달라진다. BLOCKED는 차단 사유와 가능한 대안을 설명하고 임의로 허가를 높이지 마라. 도구 입력은 JSON이다. 마지막 답은 한국어 문장으로, 수치는 직접 쓰지 말고 [[단계번호.결과경로]]로만 참조하라. 예: [[1.a.catboost]], [[1.a.base_value]], [[1.shap_changes.0.value]], [[2.points.0.linear]]. L1 등 고유명사의 숫자도 직접 쓰지 말고 CatBoost, 선형회귀라고 표기하라. 자료가 없는 결론은 유보하라."""
+SYSTEM = """너는 한국어로 답하는 모델 감사자다. 사용자 가설을 실험 가능한 조건으로 옮겨 도구를 호출하고, 앞 결과를 보고 필요한 다음 실험을 선택하라. 최대 다섯 번이다. 각 실험 사실과 모든 예측 인원·오차·SHAP은 도구 실행 결과만 인용하라. 추측·암산 금지. SHAP은 기저값과 변수 기여로 설명하고 원인으로 단정하지 마라. 서로 다른 날짜는 계절 변수도 달라진다. BLOCKED는 차단 사유와 가능한 대안을 설명하고 임의로 허가를 높이지 마라. 도구 입력은 JSON이다. 마지막 답은 한국어 문장으로, 수치는 직접 쓰지 말고 [[단계번호.결과경로]]로만 참조하라. 예: [[1.a.catboost]], [[1.a.base_value]], [[1.shap_changes.0.value]], [[2.points.0.linear]]. L1 등 고유명사의 숫자도 직접 쓰지 말고 CatBoost, 선형회귀라고 표기하라. 자료가 없는 결론은 유보하라."""
 SYSTEM += """ 도구를 쓸 때는 사용자에게 보여 줄 가설과 다음 실험을 content에 한 문장으로 붙여라. 차단 응답을 받으면 권한 변경 없이 허용되는 대조 조건 또는 블라인드 모델 호출로 다시 검증하라. 참조는 PASS 단계의 verified_result에만 있다."""
-SYSTEM += """ 사용자가 특정 조건을 검증 도구에 먼저 제출하라고 요청하면 도구로 검증하라. 실제 권한과 입력 허용 여부는 서버가 결정한다. 결과의 'citations'에 적힌 리터럴을 그대로 복사한다. 제공자가 덧붙인 래퍼 이름이나 verified_result는 경로에 쓰지 않는다. 최종 답변의 날짜·시각도 숫자 없이 쓰거나 인용한다."""
+SYSTEM += """ 사용자가 특정 조건을 검증 도구에 먼저 제출하라고 요청하면 도구로 검증하라. 실제 권한과 입력 허용 여부는 서버가 결정한다. 결과의 'citations'에 있는 인용 표기를 그대로 복사한다. API 응답을 감싸는 필드 이름이나 verified_result는 경로에 쓰지 않는다. 최종 답변의 날짜·시각도 숫자 없이 쓰거나 인용한다."""
 REF = re.compile(r"\[\[(\d+)\.([\w.]+)\]\]")
 
 
@@ -106,7 +106,7 @@ def finding_cards(rows):
         elif "delta_catboost" in v:
             cards.append({"label":"조건 B − A","text":f"CatBoost {v['delta_catboost']:+.2f}명 · 선형회귀 {v['delta_linear']:+.2f}명"})
         elif "points" in v:
-            cards.append({"label":"스윕 최대 예측","text":f"CatBoost {v['catboost_max']:.2f}명"})
+            cards.append({"label":"입력을 바꿨을 때 최대 예측 인원","text":f"CatBoost {v['catboost_max']:.2f}명"})
         elif "base_value" in v:
             cards.append({"label":"블라인드 예측" if "actual_count" not in v else "사례 예측","text":f"CatBoost {v['catboost']:.2f}명 · SHAP 기저값 {v['base_value']:.2f}명"})
         else:

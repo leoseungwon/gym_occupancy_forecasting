@@ -33,7 +33,7 @@
     <noscript><p class="error">예측 시연을 보려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
     <p id="load-error" class="error" role="alert" hidden>서버에 연결할 수 없습니다. FastAPI 서버 실행 상태를 확인해 주세요.</p>
     <div class="mode-tabs" role="group" aria-label="예측 모드">
-      <button id="mode-replay" aria-pressed="true">테스트 시점 실시간 추론</button>
+      <button id="mode-replay" aria-pressed="true">테스트 시점 예측</button>
       <button id="mode-live" aria-pressed="false">상황별 직접 예측</button>
       <button id="mode-audit" aria-pressed="false">모델 감사 에이전트 · 확장 B</button>
     </div>
@@ -75,14 +75,14 @@
       <aside class="panel replay-controls">
         <h2 id="controls-title">테스트 시점 선택</h2>
         <form id="replay-form">
-          <label for="replay-date">발행 날짜</label><input id="replay-date" type="date" required>
-          <label for="replay-time">발행 시각</label><select id="replay-time"></select>
+          <label for="replay-date">기준 날짜</label><input id="replay-date" type="date" required>
+          <label for="replay-time">기준 시각</label><select id="replay-time"></select>
           <button id="reveal" type="button" class="button-primary" aria-pressed="false" disabled>실제 인원 공개</button>
           <div class="scenarios"><h3>시연 사례</h3><div id="presets"></div></div>
         </form>
         <form id="live-form" hidden>
-          <label for="live-date">발행 날짜</label><input id="live-date" type="date" value="2026-11-26" required>
-          <label for="live-time">발행 시각</label><select id="live-time"></select>
+          <label for="live-date">기준 날짜</label><input id="live-date" type="date" value="2026-11-26" required>
+          <label for="live-time">기준 시각</label><select id="live-time"></select>
           <div class="counts-inputs">
             <label>현재 (명)<input name="current_count" type="number" min="0" max="300" value="62" required></label>
             <label>30분 전<input name="count_30m_ago" type="number" min="0" max="300" value="55" required></label>
