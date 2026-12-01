@@ -1,4 +1,4 @@
-"""Record real provider turns, policy results and grounded answers for the submitted model."""
+"""실제 감사 요청의 도구 호출, 입력 검사 결과와 응답을 기록합니다."""
 import argparse
 from datetime import datetime, timezone
 from hashlib import sha256

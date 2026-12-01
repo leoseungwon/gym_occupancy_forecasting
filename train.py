@@ -1,6 +1,5 @@
-"""Train and evaluate a 60-minute occupancy forecast, then export the replay site."""
+"""한 시간 뒤 인원을 예측하는 모델을 평가하고 웹 시연 자료를 저장합니다."""
 
-# 터미널 인자 처리, 원본 파일 해시 비교, JSON 결과 저장에 쓰는 표준 라이브러리입니다.
 import joblib
 import argparse
 import tempfile
@@ -8,15 +7,14 @@ import os
 import hashlib
 import json
 from time import perf_counter
-# timedelta는 시간의 길이, Path는 파일 경로, urlopen은 원본을 내려받는 데 사용합니다.
+
 from datetime import timedelta
 from pathlib import Path
 from urllib.request import urlopen
 
-# NumPy는 수치 배열 계산, pandas는 시각이 붙은 표와 시계열을 다룹니다.
 import numpy as np
 import pandas as pd
-# 두 학습 모델과 오차 계산 함수를 가져옵니다. threadpool_limits는 내부 병렬 계산의 스레드 수를 제한합니다.
+
 from catboost import CatBoostRegressor
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression
@@ -52,10 +50,10 @@ METHODS = {
 def load_counts(path, refresh):
     # 파일이 없거나 --refresh를 사용했을 때만 다운로드합니다. 기본 실행에서는 저장된 스냅샷을 사용합니다.
     if refresh or not path.exists():
-        # with 블록은 파일을 읽은 뒤 네트워크 응답을 닫습니다. timeout은 다운로드 대기 제한입니다.
+
         with urlopen(SOURCE, timeout=35) as response:
             payload = response.read()
-        # parents=True는 상위 폴더도 만들고, exist_ok=True는 이미 있으면 그대로 사용합니다.
+
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(payload)
     csv = load_raw_csv(path)
@@ -194,7 +192,7 @@ def predictions(x, models):
         "persistence": x["lag_0"].to_numpy(),
         # 주간 기준선은 지난주 같은 목표 시각의 112명을 그대로 사용합니다.
         "weekly": x["same_time_last_week"].to_numpy(),
-        # **는 학습 모델의 예측 사전을 앞 사전에 합칩니다. clip(0)은 음수만 0으로 올리며 상한은 지정하지 않습니다.
+
         **{name: model.predict(x).clip(0) for name, model in models.items()},
     }
 
@@ -283,7 +281,7 @@ def replay_days(counts, x_test, test_estimates, winner):
 
 # 직접 실행하면 원본 준비 → 변수 생성 → 학습·검증·평가 → 결과 저장 순으로 실행됩니다.
 def export_artifacts(counts, source, source_path, model, train_y, test_x, test_y, refit_n):
-    """Publish the native model only after its reload reproduces the fixed evaluation."""
+    """저장한 모델을 다시 불러와 같은 평가 결과가 나오는지 확인합니다."""
     destination = ROOT / "artifacts"
     destination.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination) as scratch:
@@ -346,7 +344,7 @@ def export_linear(x, y):
 
 
 def main():
-    """The notebook owns validation, model selection and the final fit."""
+    """모델 선택과 최종 학습은 통합 노트북에서 수행합니다."""
     import subprocess
     import sys
     parser = argparse.ArgumentParser(description=__doc__)

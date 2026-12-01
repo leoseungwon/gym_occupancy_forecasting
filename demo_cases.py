@@ -1,11 +1,11 @@
-"""Selection of a bounded replay demonstration without conditioning on prediction errors."""
+"""예측 오차와 독립적으로 웹 시연 사례를 고릅니다."""
 import pandas as pd
 
 from features import HORIZON, TZ
 
 
 def default_replay_case(raw, eligible_index):
-    """Keep the original demo clock. Use the first later weekday with both bounds satisfied."""
+    """시연 시각을 고정하고 두 조건을 만족하는 다음 평일을 고릅니다."""
     stamp = pd.DatetimeIndex(pd.to_datetime(raw["utc"], utc=True))
     inside = pd.Series(raw["count"].between(raw["low"], raw["high"]).to_numpy(), index=stamp)
     local = eligible_index.tz_convert(TZ)

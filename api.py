@@ -1,4 +1,4 @@
-"""One-hour forecasts, served alongside the local demonstration dashboard."""
+"""한 시간 뒤 인원을 예측하고 웹 시연 화면에 결과를 전달합니다."""
 from contextlib import asynccontextmanager
 from datetime import date as Date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
@@ -66,7 +66,7 @@ async def lifespan(app):
     model = CatBoostRegressor().load_model(str(path))
     if model.feature_names_ != FEATURE_COLUMNS or meta["feature_columns"] != FEATURE_COLUMNS:
         raise RuntimeError("저장된 모델과 서버의 입력 열 순서가 다릅니다.")
-    # The submission report is the source for optional dashboard comparisons.
+    # 화면에 표시할 비교 수치는 저장된 평가 결과에서 읽습니다.
     scores_file = ROOT / "artifacts/metrics_summary.json"
     if scores_file.exists():
         report = json.loads(scores_file.read_text(encoding="utf-8"))

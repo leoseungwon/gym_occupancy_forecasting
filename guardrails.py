@@ -1,4 +1,4 @@
-"""Typed model-tool inputs; no arbitrary expression or estimator parameters are accepted."""
+"""모델 감사에서 허용하는 입력 형식과 범위를 검사합니다."""
 import math
 from typing import Annotated, Literal
 

@@ -1,4 +1,4 @@
-"""Restart and execute the integrated notebook in a kernel matching this Python."""
+"""현재 파이썬 환경에서 통합 노트북을 처음부터 실행합니다."""
 import os
 from pathlib import Path
 import sys

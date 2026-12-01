@@ -1,4 +1,4 @@
-"""Shared, chronological 10-minute occupancy features for training and serving."""
+"""학습과 웹 예측에 공통으로 쓰는 10분 단위 입력 변수를 만듭니다."""
 from datetime import timedelta
 
 import numpy as np
@@ -132,7 +132,7 @@ def build_replay_features(counts, issue_local_ts):
 
 
 def features_from_history(history, yesterday, last_week):
-    """Build one row from 13 chronological counts and two observed reference values."""
+    """연속된 관측값 13개와 전날·지난주 인원으로 입력 한 행을 만듭니다."""
     return _inputs(history, yesterday, last_week).tail(1)
 
 
