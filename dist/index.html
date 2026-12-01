@@ -3,150 +3,144 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6fa">
-  <meta name="description" content="UC Berkeley RSF 웨이트룸의 과거 관측으로 1시간 뒤 혼잡도 예측을 시연합니다.">
-  <title>웨이트룸 예보 · 버클리 RSF</title>
+  <meta name="theme-color" content="#f2f4f6">
+  <meta name="description" content="헬스장 1시간 뒤 혼잡도 예측 이용자·관리자 웹 화면">
+  <title>헬스장 혼잡도 예측</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="app.js"></script>
   <script defer src="auditor.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="shell header-content">
-      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> 버클리 RSF</a>
-      <nav aria-label="프로젝트 메뉴">
-        <a href="#replay">예측 시연</a>
-        <a href="#patterns">혼잡 패턴</a>
-        <a href="#results">검증 결과</a>
-      </nav>
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-title">헬스장 혼잡도 예측</span>
+      </a>
+      <div class="page-tabs" role="tablist" aria-label="페이지 전환">
+        <button type="button" role="tab" id="tab-user" aria-selected="true" tabindex="0">이용자 페이지</button>
+        <button type="button" role="tab" id="tab-audit" aria-selected="false" tabindex="-1">관리자 페이지</button>
+      </div>
     </div>
   </header>
-  <main class="shell" id="top">
-    <section class="intro" aria-labelledby="title">
-      <div>
-        <p class="site-label">UC Berkeley Recreational Sports Facility</p>
-        <h1 id="title">웨이트룸 예보</h1>
-        <p class="subtitle">10분 간격 관측으로 1시간 뒤 웨이트룸 인원을 예측합니다.</p>
+
+  <main id="top">
+    <noscript><p class="error-box">화면을 보려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+    <p id="load-error" class="error-box" role="alert" hidden>서버에 연결할 수 없습니다. FastAPI 서버 상태를 확인해 주세요.</p>
+
+    <!-- ==================== 이용자 페이지 ==================== -->
+    <section id="panel-user" class="user-shell" role="tabpanel" aria-labelledby="tab-user" tabindex="0">
+      <div class="scenario-bar">
+        <div id="demo-pills" class="pill-group" role="group" aria-label="시연 시점 선택"></div>
+        <details class="date-menu">
+          <summary>날짜 선택</summary>
+          <form id="replay-form" class="date-popover">
+            <div class="date-fields">
+              <label for="replay-date">날짜<input id="replay-date" type="date" required></label>
+              <label for="replay-time">시각<select id="replay-time"></select></label>
+            </div>
+            <div class="date-actions">
+              <button type="submit" class="btn-blue btn-sm">조회</button>
+            </div>
+          </form>
+        </details>
       </div>
-      <p class="archive-label"><span aria-hidden="true"></span> CatBoost L1</p>
+
+      <p id="user-error" class="error-box" role="alert" hidden></p>
+
+      <article class="card forecast-card">
+        <div class="card-meta-row">
+          <span id="meta-time" class="meta-time">불러오는 중…</span>
+          <span id="status-pill" class="status-pill" data-tone="보통"><i aria-hidden="true"></i><span>보통</span></span>
+        </div>
+
+        <div class="hero-metric">
+          <p id="target-label" class="metric-label">1시간 뒤 예상 인원</p>
+          <div class="metric-value-row">
+            <strong id="pred-count" class="big-num">—</strong>
+            <span id="delta-pill" class="delta-pill">—</span>
+          </div>
+          <p id="current-line" class="current-line"></p>
+        </div>
+
+        <div class="gauge-wrap" aria-label="혼잡도 단계 게이지">
+          <div class="gauge-track">
+            <div id="gauge-fill" class="gauge-fill" data-tone="보통" style="width: 0%"></div>
+            <span id="gauge-cur-dot" class="gauge-cur-dot" hidden title="현재 인원 위치"></span>
+          </div>
+          <div class="gauge-labels">
+            <span>여유 · 0–59명</span>
+            <span>보통 · 60–108명</span>
+            <span>혼잡 · 109명 이상</span>
+          </div>
+        </div>
+
+        <p id="advice-box" class="advice-box" data-tone="보통"></p>
+
+        <div id="reveal-wrap" class="reveal-wrap" hidden>
+          <button type="button" id="reveal-btn" class="btn-outline" aria-pressed="false">1시간 뒤 실제 인원 확인하기</button>
+          <div id="reveal-box" class="reveal-box" hidden aria-live="polite">
+            <div id="reveal-stats" class="reveal-stats"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card hourly-card">
+        <div class="hourly-head">
+          <div>
+            <h2>오늘 시간대별 흐름</h2>
+            <p id="hourly-sub" class="sub-text"></p>
+          </div>
+          <div class="hourly-legend">
+            <span><i class="dot-cur"></i>현재</span>
+            <span><i class="dot-pred"></i>1시간 뒤 예측</span>
+          </div>
+        </div>
+        <div id="hourly-bars" class="hourly-bars" role="img" aria-label="시간대별 혼잡도 막대 그래프"></div>
+      </article>
     </section>
-    <noscript><p class="error">예측 시연을 보려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
-    <p id="load-error" class="error" role="alert" hidden>서버에 연결할 수 없습니다. FastAPI 서버 실행 상태를 확인해 주세요.</p>
-    <div class="mode-tabs" role="group" aria-label="예측 모드">
-      <button id="mode-replay" aria-pressed="true">테스트 시점 예측</button>
-      <button id="mode-live" aria-pressed="false">상황별 직접 예측</button>
-      <button id="mode-audit" aria-pressed="false">모델 감사 에이전트 · 확장 B</button>
-    </div>
-    <section id="replay" class="replay" aria-label="1시간 뒤 인원 예측 시연">
-      <div class="panel forecast-panel">
-        <div class="panel-head">
-          <h2 id="chart-title">1시간 뒤 인원</h2>
-          <span id="chart-date" class="chart-date"></span>
+
+    <!-- ==================== 관리자 페이지 ==================== -->
+    <section id="panel-audit" class="admin-shell" role="tabpanel" aria-labelledby="tab-audit" hidden>
+      <div class="admin-head">
+        <div>
+          <h1>모델 감사</h1>
+          <p class="sub-text">배포 전 모델의 요일 비선형성, 고혼잡 한계, 센서 민감도 및 안전장치를 점검합니다</p>
         </div>
-        <div class="badges" aria-live="polite"><span id="grade">—</span><span id="timing">추론 대기</span></div>
-        <div class="readouts">
-          <div>
-            <p id="current-label">기준 시각 관측</p>
-            <strong id="current-count">—</strong>
-          </div>
-          <div class="prediction-readout">
-            <p id="forecast-label">1시간 뒤 예측</p>
-            <strong id="forecast-count">—</strong>
-          </div>
-          <div>
-            <p id="actual-label">1시간 뒤 실제</p>
-            <strong id="actual-count" class="unrevealed">공개 전</strong>
-          </div>
-        </div>
-        <!-- 그래프의 SVG를 app.js가 이 요소 안에 렌더링합니다. -->
-        <div id="forecast-chart" class="forecast-chart"></div>
-        <div class="chart-legend">
-          <span><i class="actual-key"></i><span id="history-key">센서 관측</span></span>
-          <span id="forecast-key"><i class="forecast-key"></i> 1시간 뒤 예측</span>
-          <span class="chart-zone">버클리 현지 시간</span>
-        </div>
-        <!-- 실제 인원 공개 후에만 모델·기준선의 사례별 절대오차를 보여줍니다. -->
-        <p class="fine-print" id="precision"></p>
-        <div id="comparison" class="comparison" hidden aria-live="polite">
-          <p id="scenario-message"></p>
-          <dl id="errors"></dl>
+        <div class="seg-switch" role="group" aria-label="실행 방식">
+          <button type="button" id="exec-local" aria-pressed="true">즉시 재현</button>
+          <button type="button" id="exec-llm" aria-pressed="false">실시간 LLM</button>
         </div>
       </div>
-      <aside class="panel replay-controls">
-        <h2 id="controls-title">테스트 시점 선택</h2>
-        <form id="replay-form">
-          <label for="replay-date">기준 날짜</label><input id="replay-date" type="date" required>
-          <label for="replay-time">기준 시각</label><select id="replay-time"></select>
-          <button id="reveal" type="button" class="button-primary" aria-pressed="false" disabled>실제 인원 공개</button>
-          <div class="scenarios"><h3>시연 사례</h3><div id="presets"></div></div>
-        </form>
-        <form id="live-form" hidden>
-          <label for="live-date">기준 날짜</label><input id="live-date" type="date" value="2026-11-26" required>
-          <label for="live-time">기준 시각</label><select id="live-time"></select>
-          <div class="counts-inputs">
-            <label>현재 (명)<input name="current_count" type="number" min="0" max="300" value="62" required></label>
-            <label>30분 전<input name="count_30m_ago" type="number" min="0" max="300" value="55" required></label>
-            <label>60분 전<input name="count_60m_ago" type="number" min="0" max="300" value="50" required></label>
-          </div>
-          <details><summary>고급 입력</summary>
-            <label>120분 전 인원<input name="count_120m_ago" type="number" min="0" max="300" placeholder="기본값 · 60분 전 인원"></label>
-            <label>전날 목표 시각 인원<input name="same_time_yesterday" type="number" min="0" max="300" placeholder="기본값 · 학습 평균"></label>
-            <label>지난주 목표 시각 인원<input name="same_time_last_week" type="number" min="0" max="300" placeholder="기본값 · 학습 평균"></label>
-          </details>
-          <button type="submit" class="button-primary">1시간 뒤 예측하기</button>
-          <div class="scenarios"><h3>빠른 시나리오</h3><div id="scenarios"></div></div>
-        </form>
-        <p id="date-error" class="error" role="alert" hidden></p>
-        <p id="status" class="sr-only" aria-live="polite"></p>
-      </aside>
-    </section>
-    <!-- 2025년 원본 요일×시각 평균 히트맵을 표시합니다. -->
-    <section id="audit" hidden aria-label="모델 감사 에이전트">
-      <form id="audit-form" class="panel audit-panel">
-        <h2>모델 감사 실험</h2>
-        <div id="audit-presets" class="audit-presets" aria-label="프리셋 질문"></div>
-        <label for="audit-question">검증하려는 가설</label>
-        <textarea id="audit-question" required maxlength="2000" rows="2"></textarea>
-        <div class="audit-permissions">
-          <label><input id="audit-glitch" type="checkbox"> 센서 오류 시뮬레이션 허용</label>
-          <label><input id="audit-reveal" type="checkbox"> 과거 사례의 목표 실측 공개 허용</label>
+
+      <div id="audit-presets" class="pill-group admin-presets" role="group" aria-label="감사 실험 프리셋"></div>
+
+      <form id="audit-form" class="card prompt-card">
+        <label for="audit-question" class="sr-only">자유 가설 질문</label>
+        <input id="audit-question" type="text" maxlength="2000" required placeholder="검증하려는 가설을 입력하세요">
+        <div class="prompt-right">
+          <label class="chk"><input id="audit-glitch" type="checkbox"> 센서 오류 허용</label>
+          <label class="chk"><input id="audit-reveal" type="checkbox"> 실측 공개 허용</label>
+          <button type="submit" class="btn-blue btn-sm">실시간 실행</button>
         </div>
-        <button type="submit" class="button-primary">모델 감사 실행</button>
       </form>
-      <div class="audit-columns">
-        <article class="panel audit-panel"><h2>LLM 감사 해석</h2>
-          <p id="audit-mode" role="status"></p><p id="audit-answer"></p><dl id="audit-cards"></dl>
+
+      <div class="admin-grid">
+        <article class="card result-card">
+          <progress id="audit-progress" class="audit-progress" hidden aria-label="모델 감사 실행 중"></progress>
+          <div class="result-head">
+            <h2>감사 결과</h2>
+            <span id="audit-mode" class="mode-tag" role="status">준비됨</span>
+          </div>
+          <p id="audit-answer" class="audit-answer"></p>
+          <div id="audit-visual" class="audit-visual"></div>
         </article>
-        <article class="panel audit-panel"><h2>투명 검증 트레이스</h2><ol id="audit-trace"></ol></article>
+
+        <article class="card trace-card">
+          <h2>검증 로그</h2>
+          <ol id="audit-trace" class="trace-list"></ol>
+        </article>
       </div>
-    </section>
-    <section id="patterns" class="section">
-      <div class="section-head">
-        <div><h2>요일별 혼잡 패턴</h2><p>2025년 기록 인원의 1시간대 평균 · 0명 관측 포함</p></div>
-        <div class="heat-legend"><span>0</span><i></i><span>120명</span></div>
-      </div>
-      <div class="panel heat-panel"><div id="heatmap"></div></div>
-    </section>
-    <!-- 시연에서 고른 한 건의 오차와 별개로 최종 평가 전체 점수를 표시합니다. -->
-    <section id="results" class="section">
-      <div class="section-head">
-        <div><h2>시간순 검증 결과</h2><p id="test-period"></p></div>
-        <span class="unit">평균 절대 오차 · 명</span>
-      </div>
-      <div class="results-grid">
-        <div class="panel metrics-panel" id="metrics"></div>
-        <div class="panel method-panel">
-          <h3>예측에 사용한 정보</h3>
-          <p>기준 시각까지 최근 2시간의 인원 변화, 전날과 지난주 같은 목표 시간대 인원, 요일과 시각을 사용했습니다.</p>
-          <p id="split-summary"></p>
-          <p class="fine-print">평가 대상은 현지 09:00~21:50의 관측 인원입니다. 휴관 및 단축 운영 일정은 일부 날짜에만 확인됩니다.</p>
-        </div>
-      </div>
-    </section>
-    <section class="source" aria-label="출처">
-      <p><strong>데이터 출처</strong> <a href="https://aozerov.com/berkeley/weightroom/">RSF weight room usage</a> · <a href="https://aozerov.com/berkeley/weightroom/data.txt">원본 CSV</a> · <a href="https://recwell.berkeley.edu/facilities/recreational-sports-facility-rsf/rsf-hours/">대학 운영 일정</a></p>
-      <p id="source-window"></p>
-      <p><a href="/docs">API 문서 (/docs)</a></p>
     </section>
   </main>
 </body>

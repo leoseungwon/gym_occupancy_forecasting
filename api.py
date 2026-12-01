@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from auditor_agent import ask
+from auditor_agent import ask, finding_cards, summarize_steps
 from auditor_tools import Auditor
 from audit_presets import PRESETS
 
@@ -27,6 +27,11 @@ from features import (END, FEATURE_COLUMNS, HORIZON, TEST, TZ, build_live_featur
 
 ROOT = Path(__file__).resolve().parent
 TIMES = [f"{hour:02}:{minute:02}" for hour in range(8, 21) for minute in range(0, 60, 10)]
+OPERATING_HOURS = {
+    "weekday": {"open": 7, "close": 23, "label": "07:00–23:00"},
+    "saturday": {"open": 8, "close": 18, "label": "08:00–18:00 (조기 마감)"},
+    "sunday": {"open": 8, "close": 23, "label": "08:00–23:00"},
+}
 Count = Annotated[float, Field(ge=0, le=300, allow_inf_nan=False, strict=True)]
 
 
@@ -125,7 +130,8 @@ def options(request: Request):
     return {"date_min": TEST, "date_max": (Date.fromisoformat(END) - timedelta(days=1)).isoformat(),
             "times": TIMES, "presets": meta["presets"], "typical_by_weekday_hour": meta["typical_by_weekday_hour"],
             "heatmap": meta["heatmap"], "test_mae": meta["test_mae"], "test_n": meta["test_n"],
-            "model_name": meta["model_name"], "source": meta["source"]}
+            "model_name": meta["model_name"], "source": meta["source"],
+            "operating_hours": OPERATING_HOURS, "grade_cuts": meta["grade_cuts"]}
 
 
 def series_points(series):
@@ -206,6 +212,44 @@ class AuditRequest(BaseModel):
 @app.get("/api/audit/presets")
 def audit_presets():
     return [{"id": key, "label": label, "question": question} for key, label, question in PRESETS]
+
+
+@app.get("/api/audit/preset/{preset_id}")
+def audit_preset_result(preset_id: str, request: Request):
+    if preset_id == "domain_replan":
+        replan_file = ROOT / "artifacts/audit_live_domain.json"
+        if not replan_file.exists():
+            raise HTTPException(404, "저장된 재계획 감사 기록이 없습니다.")
+        data = json.loads(replan_file.read_text(encoding="utf-8"))
+        steps = data["steps"]
+        events = [
+            s for s in steps
+            if s.get("guardrail_status") == "BLOCKED" or (s.get("verified_result") or {}).get("warnings")
+        ]
+        return {
+            "mode": "local",
+            "llm_used": "recorded-replan",
+            "answer": "10분 전 250명 요청이 도메인 안전장치(10분 변화 100명 초과)에 차단된 뒤, 에이전트가 200명으로 조건을 재계획해 CatBoost와 SHAP을 정상 재호출했습니다. "
+                      + summarize_steps([s for s in steps if s.get("guardrail_status") == "PASS"]),
+            "cards": finding_cards(steps),
+            "steps": steps,
+            "guardrail_events": events,
+        }
+    steps = request.app.state.findings["reports"].get(preset_id)
+    if steps is None:
+        raise HTTPException(404, "알 수 없는 감사 프리셋입니다.")
+    events = [
+        s for s in steps
+        if s["guardrail_status"] == "BLOCKED" or (s.get("verified_result") or {}).get("warnings")
+    ]
+    return {
+        "mode": "local",
+        "llm_used": None,
+        "answer": summarize_steps(steps),
+        "cards": finding_cards(steps),
+        "steps": steps,
+        "guardrail_events": events,
+    }
 
 
 @app.post("/api/audit/ask")

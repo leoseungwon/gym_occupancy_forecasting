@@ -2,210 +2,338 @@
   'use strict';
   const byId = id => document.getElementById(id);
   const weekdayNames = [...'월화수목금토일'];
-  const decimalPeople = n => n.toFixed(1) + '명';
   const clock = iso => iso.slice(11, 16);
-  const form = byId('live-form');
-  let options, result, mode = 'replay', revealed = false, generation = 0;
-  const scenarios = [
-    ['평일 오후 상승세', '2026-11-26', '16:20', 62, 55, 50],
-    ['토요일 17시', '2026-11-28', '17:00', 90, 105, 115],
-    ['점심 정체 구간', '2026-11-25', '12:00', 72, 73, 71]
+
+  const SCENARIOS = [
+    { label: '평일 오후 급증 · 6/30 16:20', date: '2026-06-30', time: '16:20' },
+    { label: '퇴근 피크 진입 · 10/29 16:00', date: '2025-10-29', time: '16:00' },
+    { label: '금요일 저녁 완화 · 2/27 18:30', date: '2026-02-27', time: '18:30' }
   ];
 
+  let options = null;
+  let result = null;
+  let resultKind = 'replay';
+  let revealed = false;
+  let generation = 0;
+
   async function api(path, payload) {
-    const response = await fetch('/api/' + path, payload ? {
-      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    const res = await fetch('/api/' + path, payload ? {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
     } : {});
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(error.detail || '서버 요청을 처리할 수 없습니다.');
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || '요청을 처리하지 못했습니다.');
     }
-    return response.json();
+    return res.json();
   }
 
-  function clearResult() {
-    result = null;
-    revealed = false;
-    byId('reveal').disabled = true;
-    byId('reveal').textContent = '실제 인원 공개';
-    byId('reveal').setAttribute('aria-pressed', 'false');
-    byId('comparison').hidden = true;
-    byId('date-error').hidden = true;
-    for (const id of ['current-count','forecast-count','actual-count','grade','chart-date']) byId(id).textContent = '—';
-    byId('timing').textContent = '추론 대기';
-    byId('forecast-chart').replaceChildren();
-    byId('precision').textContent = '';
-    byId('forecast-count').removeAttribute('title');
-  }
-
-  async function predict() {
-    const token = ++generation;
-    clearResult();
-    let payload = {date: byId(mode + '-date').value, time: byId(mode + '-time').value};
-    if (mode === 'live') {
-      if (!form.reportValidity()) return;
-      for (const [field, value] of new FormData(form)) {
-        if (value !== '') payload[field] = Number(value);
+  function setupTabs() {
+    const tabs = [...document.querySelectorAll('.page-tabs [role="tab"]')];
+    const panels = { 'tab-user': byId('panel-user'), 'tab-audit': byId('panel-audit') };
+    function activate(tab, moveFocus = false) {
+      for (const t of tabs) {
+        const sel = t === tab;
+        t.setAttribute('aria-selected', String(sel));
+        t.tabIndex = sel ? 0 : -1;
+        panels[t.id].hidden = !sel;
       }
+      if (moveFocus) tab.focus();
+      window.dispatchEvent(new CustomEvent('gym:tab', { detail: tab.id }));
     }
-    byId('timing').textContent = '추론 중…';
-    try {
-      const data = await api('predict/' + mode, payload);
-      if (token !== generation) return;
-      result = data;
-      render();
-    } catch (error) {
-      if (token !== generation) return;
-      byId('timing').textContent = '예측 보류';
-      byId('date-error').textContent = error.message;
-      byId('date-error').hidden = false;
+    tabs.forEach(t => t.addEventListener('click', () => activate(t)));
+    document.querySelector('.page-tabs').addEventListener('keydown', e => {
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+      let next = idx;
+      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      activate(tabs[next], true);
+    });
+  }
+
+  function markPill(activeIdx) {
+    [...byId('demo-pills').children].forEach((btn, idx) => {
+      btn.setAttribute('aria-pressed', String(idx === activeIdx));
+    });
+  }
+
+  function evaluateState(r) {
+    const targetClock = clock(r.target_time);
+    const targetHour = Number(targetClock.slice(0, 2));
+    const isSatClosed = r.weekday_kr === '토요일' && targetHour >= 18;
+    const delta = r.predicted_count - r.current_count;
+
+    if (isSatClosed) {
+      return {
+        tone: '마감',
+        pill: '운영 종료',
+        advice: '토요일은 18:00에 정규 마감해요. 도착 시각에는 입장이 어렵습니다.'
+      };
     }
+    if (r.predicted_grade === '여유') {
+      return {
+        tone: '여유',
+        pill: '여유',
+        advice: '도착 시점에도 여유로울 예정이에요. 지금 출발해도 기구 대기가 적습니다.'
+      };
+    }
+    if (r.predicted_grade === '혼잡') {
+      return {
+        tone: '혼잡',
+        pill: '혼잡',
+        advice: delta >= 5
+          ? '1시간 뒤 혼잡 구간(109명 이상)에 진입할 예정이에요. 방문 시간 조정을 추천해요.'
+          : '도착 시점에도 붐비는 상태가 이어질 예정이에요. 조금 뒤에 방문하는 편이 좋아요.'
+      };
+    }
+    if (delta >= 15) {
+      return {
+        tone: '보통',
+        pill: '보통',
+        advice: `지금(${Math.round(r.current_count)}명)보다 1시간 뒤 인원이 크게 늘어날 예정이에요. 피크 전 방문을 추천해요.`
+      };
+    }
+    if (delta <= -10) {
+      return {
+        tone: '보통',
+        pill: '보통',
+        advice: `지금(${Math.round(r.current_count)}명)보다 1시간 뒤 인원이 줄어 한결 쾌적해질 예정이에요.`
+      };
+    }
+    return {
+      tone: '보통',
+      pill: '보통',
+      advice: '도착 시점까지 무난한 혼잡도가 유지될 예정이에요.'
+    };
+  }
+
+  function renderHourlyBars(r) {
+    const dowIdx = Math.max(0, weekdayNames.indexOf(r.weekday_kr.slice(0, 1)));
+    const heatRow = options.heatmap.values[dowIdx] || [];
+    const firstH = options.heatmap.firstHour;
+    const issueH = Number(clock(r.issue_time).slice(0, 2));
+    const targetH = Number(clock(r.target_time).slice(0, 2));
+    const isSat = dowIdx === 5;
+
+    const op = isSat ? options.operating_hours.saturday
+      : dowIdx === 6 ? options.operating_hours.sunday
+        : options.operating_hours.weekday;
+    byId('hourly-sub').textContent = `${r.weekday_kr} 정규 운영 ${op.label}`;
+
+    const hours = [];
+    for (let h = 9; h <= 21; h++) {
+      let val = heatRow[h - firstH] ?? 0;
+      const closed = isSat && h >= 18;
+      if (h === issueH) val = r.current_count;
+      if (h === targetH && !closed) val = r.predicted_count;
+      hours.push({ h, val, closed, isCur: h === issueH, isPred: h === targetH && !closed });
+    }
+    const maxV = Math.max(140, ...hours.map(item => item.val));
+
+    const container = byId('hourly-bars');
+    container.replaceChildren(...hours.map(item => {
+      const col = document.createElement('div');
+      col.className = 'bar-col';
+      if (item.isCur) col.classList.add('is-cur');
+      if (item.isPred) {
+        col.classList.add('is-pred');
+        if (r.predicted_grade === '혼잡') col.classList.add('is-crowded');
+      }
+      if (item.closed) {
+        col.classList.add('is-closed');
+        if (item.h === 18) col.classList.add('is-closed-label');
+      }
+
+      const valEl = document.createElement('span');
+      valEl.className = 'bar-val';
+      if (item.isPred) valEl.textContent = `${Math.round(item.val)}명`;
+      else if (item.isCur) valEl.textContent = '현재';
+      else if (item.closed && item.h === 18) valEl.textContent = '마감';
+
+      const track = document.createElement('div');
+      track.className = 'bar-track';
+      const stick = document.createElement('div');
+      stick.className = 'bar-stick';
+      const px = Math.round(Math.max(8, Math.min(88, (item.val / maxV) * 88)));
+      stick.style.height = `${px}px`;
+      stick.title = item.closed ? `${item.h}시 운영 종료` : `${item.h}시 ${Math.round(item.val)}명`;
+      track.append(valEl, stick);
+
+      const hr = document.createElement('span');
+      hr.className = 'bar-hr';
+      hr.textContent = `${item.h}시`;
+
+      col.append(track, hr);
+      return col;
+    }));
+    container.setAttribute('aria-label', `${r.weekday_kr} 9시부터 21시 혼잡도 흐름, ${targetH}시 예상 ${Math.round(r.predicted_count)}명`);
   }
 
   function render() {
-    const live = mode === 'live', r = result;
-    const actual = r.actual_reveal;
-    byId('chart-date').textContent = r.issue_time.slice(0,10) + ' · ' + r.weekday_kr;
-    byId('current-label').textContent = clock(r.issue_time) + (live ? ' 입력' : ' 관측');
-    byId('current-count').textContent = r.current_count + '명';
-    byId('forecast-label').textContent = clock(r.target_time) + ' CatBoost L1 예측';
-    byId('forecast-count').textContent = decimalPeople(r.predicted_display);
-    byId('forecast-count').title = '소수 둘째 자리 예측값 ' + r.predicted_count.toFixed(2) + '명';
-    byId('actual-label').textContent = live ? '현재 대비 예상 증감' : clock(r.target_time) + ' 실제';
-    byId('actual-count').textContent = live ? (r.delta_from_current > 0 ? '+' : '') + decimalPeople(r.delta_from_current)
-      : revealed ? actual.actual_count + '명' : '공개 전';
-    byId('actual-count').classList.toggle('unrevealed', !live && !revealed);
-    byId('grade').textContent = r.predicted_grade;
-    byId('timing').textContent = 'FastAPI 실시간 추론 · ' + r.inference_ms.toFixed(2) + ' ms';
-    let note = '예측 ' + r.predicted_count.toFixed(2) + '명';
-    if (live) {
-      const labels = {count_120m_ago:'120분 전',same_time_yesterday:'전날 목표 시각',same_time_last_week:'지난주 목표 시각'};
-      const defaults = Object.entries(r.used_defaults).map(([k,v]) => labels[k] + ' ' + decimalPeople(v));
-      note += ' · 중간 10분 값은 선형 보간' + (defaults.length ? ' · 자동 입력 ' + defaults.join(', ') : '');
+    if (!result) return;
+    const r = result;
+    const st = evaluateState(r);
+    const dateFmt = r.issue_time.slice(0, 10).replaceAll('-', '.');
+    const issueClock = clock(r.issue_time);
+    const targetClock = clock(r.target_time);
+    const diff = Math.round(r.predicted_count) - Math.round(r.current_count);
+
+    byId('meta-time').textContent = `${dateFmt} ${r.weekday_kr} · ${issueClock} 기준`;
+    const pill = byId('status-pill');
+    pill.dataset.tone = st.tone;
+    pill.lastElementChild.textContent = st.pill;
+
+    byId('target-label').textContent = st.tone === '마감'
+      ? `${targetClock} 도착 시점 안내`
+      : `${targetClock} 예상 인원`;
+    byId('pred-count').textContent = st.tone === '마감'
+      ? '운영 종료'
+      : `${Math.round(r.predicted_count)}명`;
+
+    const deltaEl = byId('delta-pill');
+    deltaEl.className = 'delta-pill';
+    if (st.tone === '마감') {
+      deltaEl.textContent = '토요일 18:00 마감';
+    } else if (diff > 0) {
+      deltaEl.classList.add('up');
+      deltaEl.textContent = `지금보다 +${diff}명`;
+    } else if (diff < 0) {
+      deltaEl.classList.add('down');
+      deltaEl.textContent = `지금보다 ${diff}명`;
+    } else {
+      deltaEl.textContent = '지금과 비슷함';
     }
-    byId('precision').textContent = note;
-    byId('comparison').hidden = live || !revealed;
-    byId('reveal').disabled = live;
-    byId('reveal').textContent = revealed ? '실제 인원 가리기' : '실제 인원 공개';
-    byId('reveal').setAttribute('aria-pressed', String(revealed));
-    if (revealed && actual) {
-      byId('scenario-message').textContent = '실제 등급 ' + actual.actual_grade + ' · 같은 목표 시각의 절대오차';
-      const items = [['CatBoost L1', actual.model_error], ['현재 인원 유지', actual.persistence_error], ['지난주 같은 목표 시각', actual.last_week_error]];
-      byId('errors').replaceChildren(...items.map(([label,v]) => {
-        const group = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
-        dt.textContent = label; dd.textContent = v.toFixed(2) + '명'; group.append(dt,dd); return group;
-      }));
+
+    byId('current-line').textContent = st.tone === '마감'
+      ? `현재 ${Math.round(r.current_count)}명 이용 중 · 모델 참고 예측 ${r.predicted_display.toFixed(1)}명`
+      : `현재 ${Math.round(r.current_count)}명 이용 중 · 예측값 ${r.predicted_display.toFixed(1)}명 (${r.inference_ms.toFixed(1)}ms)`;
+
+    const fill = byId('gauge-fill');
+    fill.dataset.tone = st.tone;
+    const gaugePct = st.tone === '마감' ? 0 : Math.min(100, (r.predicted_count / 170) * 100);
+    fill.style.width = `${gaugePct.toFixed(1)}%`;
+
+    const dot = byId('gauge-cur-dot');
+    dot.hidden = st.tone === '마감';
+    dot.style.left = `${Math.min(98, Math.max(2, (r.current_count / 170) * 100)).toFixed(1)}%`;
+
+    const advice = byId('advice-box');
+    advice.dataset.tone = st.tone;
+    advice.textContent = st.advice;
+
+    const revealWrap = byId('reveal-wrap');
+    const isReplay = resultKind === 'replay' && r.actual_reveal;
+    revealWrap.hidden = !isReplay;
+    if (isReplay) {
+      const btn = byId('reveal-btn');
+      btn.setAttribute('aria-pressed', String(revealed));
+      btn.textContent = revealed ? '실제 인원 숨기기' : '1시간 뒤 실제 인원 확인하기';
+      const box = byId('reveal-box');
+      box.hidden = !revealed;
+      if (revealed) {
+        const a = r.actual_reveal;
+        const bestErr = Math.min(a.model_error, a.persistence_error, a.last_week_error);
+        const tiles = [
+          { label: `${targetClock} 실제 인원`, val: `${a.actual_count}명 (${a.actual_grade})`, win: false },
+          { label: '우리 모델 오차', val: `${a.model_error.toFixed(1)}명`, win: a.model_error === bestErr },
+          { label: '현재 인원 유지', val: `${a.persistence_error.toFixed(1)}명`, win: a.persistence_error === bestErr },
+          { label: '지난주 같은 시각', val: `${a.last_week_error.toFixed(1)}명`, win: a.last_week_error === bestErr }
+        ];
+        byId('reveal-stats').replaceChildren(...tiles.map(t => {
+          const div = document.createElement('div');
+          div.className = t.win ? 'stat-tile win' : 'stat-tile';
+          const sp = document.createElement('span'); sp.textContent = t.label;
+          const stEl = document.createElement('strong'); stEl.textContent = t.val;
+          div.append(sp, stEl);
+          return div;
+        }));
+      }
     }
-    byId('status').textContent = clock(r.target_time) + ' 예측 ' + r.predicted_count.toFixed(2) + '명, ' + r.predicted_grade;
-    drawChart();
+
+    renderHourlyBars(r);
   }
 
-  function drawChart() {
-    if (!result) return;
-    const plot = byId('forecast-chart');
-    const points = mode === 'live' ? result.input_series : result.history_series;
-    const visible = revealed ? [...points, ...result.actual_reveal.future_series] : points;
-    const width = Math.max(270, plot.clientWidth), height = 248;
-    const left = 37, right = width - 30, bottom = 215;
-    const peak = Math.max(40, Math.ceil((Math.max(result.predicted_count, ...visible.map(p=>p.count)) + 5)/40)*40);
-    const x = i => left + (right-left)*i/18, y = n => bottom - n*(bottom-26)/peak;
-    const grid = [0,1,2,3,4].map(i => {
-      const level = peak*i/4;
-      return `<line x1="${left}" x2="${right}" y1="${y(level)}" y2="${y(level)}" stroke="#e0e8e7"/><text x="${left-5}" y="${y(level)+4}" text-anchor="end">${level}</text>`;
-    }).join('');
-    const ticks = [[0,points[0].time],[6,points[6].time],[12,clock(result.issue_time)],[18,clock(result.target_time)]];
-    const axis = ticks.map(([i,label])=>`<text x="${x(i)}" y="238" text-anchor="middle">${label}</text>`).join('');
-    const line = visible.map((p,i)=>[x(i),y(p.count)].join(',')).join(' ');
-    const endY = y(result.predicted_count);
-    plot.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="기준 시각까지 두 시간의 인원과 한 시간 뒤 예측">
-      <rect x="${x(12)}" y="22" width="${right-x(12)}" height="${bottom-22}" fill="#eef7f5"/>
-      <g fill="#506079" font-size="12" font-family="inherit"><text x="1" y="13">인원 (명)</text>${grid}${axis}</g>
-      <line x1="${x(12)}" x2="${x(12)}" y1="22" y2="${bottom}" stroke="#74838a" stroke-dasharray="4 4"/>
-      <polyline fill="none" stroke="#74838a" stroke-width="3" points="${line}"/>
-      <circle cx="${x(12)}" cy="${y(result.current_count)}" r="4" fill="#74838a"/>
-      <path d="M ${right} ${endY-6} l 6 6 -6 6 -6 -6 Z" fill="#007770"/></svg>`;
+  async function runReplay(date, time, pillIdx = -1) {
+    const token = ++generation;
+    revealed = false;
+    markPill(pillIdx);
+    byId('user-error').hidden = true;
+    try {
+      const data = await api('predict/replay', { date, time });
+      if (token !== generation) return;
+      result = data;
+      resultKind = 'replay';
+      render();
+    } catch (err) {
+      if (token !== generation) return;
+      byId('user-error').textContent = err.message;
+      byId('user-error').hidden = false;
+    }
   }
-  function renderHeatmap() {
-    const values = options.heatmap.values;
-    const firstHour = options.heatmap.firstHour;
-    const table = document.createElement('table');
-    table.className = 'heatmap';
-    const heading = values[0].map((_, index) =>
-      '<th scope="col"><span class="hour-label">' + (firstHour + index) + '</span></th>').join('');
-    // day는 행(요일), hour는 열(시각 오프셋)입니다. 평균 인원이 많으면 해당 구간의 색이 진해집니다.
-    const rows = values.map((hours, day) => {
-      const cells = hours.map((value, hour) => {
-        const label = weekdayNames[day] + '요일 ' + (firstHour + hour) + '시 구간 평균 ' + decimalPeople(value);
-        return `<td><span class="cell" style="--intensity:${Math.min(100, value / 1.2)}%" title="${label}"><span class="sr-only">${label}</span></span></td>`;
+
+  async function runLive(sc, pillIdx = -1) {
+    const token = ++generation;
+    revealed = false;
+    markPill(pillIdx);
+    byId('user-error').hidden = true;
+    try {
+      const data = await api('predict/live', {
+        date: sc.date, time: sc.time,
+        current_count: sc.current, count_30m_ago: sc.ago30, count_60m_ago: sc.ago60
       });
-      return '<tr><th scope="row" class="row-label">' + weekdayNames[day] + '</th>' + cells.join('') + '</tr>';
-    });
-    table.innerHTML = '<caption class="sr-only">요일과 시간대별 평균 인원</caption><thead><tr><th scope="col" class="row-label"><span class="sr-only">요일</span></th>'
-      + heading + '</tr></thead><tbody>' + rows.join('') + '</tbody>';
-    byId('heatmap').replaceChildren(table);
+      if (token !== generation) return;
+      result = data;
+      resultKind = 'live';
+      render();
+    } catch (err) {
+      if (token !== generation) return;
+      byId('user-error').textContent = err.message;
+      byId('user-error').hidden = false;
+    }
   }
 
   function setup() {
-    for (const id of ['live-time','replay-time']) {
-      byId(id).replaceChildren(...options.times.map(t => new Option(t,t)));
-    }
-    const dateField = byId('replay-date');
-    dateField.min = options.date_min; dateField.max = options.date_max;
-    function preset(p) {
-      dateField.value = p.date; byId('replay-time').value = p.time;
-      predict();
-    }
-    function addButton(container, label, action) {
+    setupTabs();
+    const rDate = byId('replay-date');
+    const rTime = byId('replay-time');
+    rDate.min = options.date_min;
+    rDate.max = options.date_max;
+    rDate.value = '2026-06-30';
+    rTime.replaceChildren(...options.times.map(t => new Option(t, t)));
+    rTime.value = '16:20';
+
+    SCENARIOS.forEach((sc, idx) => {
       const btn = document.createElement('button');
-      btn.type = 'button'; btn.textContent = label; btn.addEventListener('click',action);
-      byId(container).append(btn);
-    }
-    for (const p of options.presets) addButton('presets', p.label + ' · ' + p.date, () => preset(p));
-    for (const [label,date,time,current,ago30,ago60] of scenarios) {
-      addButton('scenarios',label,() => {
-        form.reset(); byId('live-date').value = date; byId('live-time').value = time;
-        for (const [name,value] of Object.entries({current_count:current,count_30m_ago:ago30,count_60m_ago:ago60}))
-          form.elements[name].value = value;
-        predict();
+      btn.type = 'button';
+      btn.textContent = sc.label;
+      btn.setAttribute('aria-pressed', String(idx === 0));
+      btn.addEventListener('click', () => {
+        rDate.value = sc.date;
+        rTime.value = sc.time;
+        runReplay(sc.date, sc.time, idx);
       });
-    }
-    for (const tab of ['replay','live','audit']) {
-      byId('mode-' + tab).addEventListener('click',() => {
-        mode = tab;
-        byId('audit').hidden = tab !== 'audit';
-        byId('replay').hidden = tab === 'audit';
-        byId('mode-audit').setAttribute('aria-pressed',String(tab === 'audit'));
-        for (const other of ['replay','live']) {
-          byId(other + '-form').hidden = other !== tab;
-          byId('mode-' + other).setAttribute('aria-pressed',String(other === tab));
-        }
-        if (tab === 'audit') { ++generation; clearResult(); return; }
-        byId('controls-title').textContent = tab === 'live' ? '상황 입력' : '테스트 시점 선택';
-        byId('history-key').textContent = tab === 'live' ? '입력·보간 인원' : '센서 관측';
-        predict();
-      });
-    }
-    byId('replay-form').addEventListener('change',predict);
-    byId('replay-form').addEventListener('submit',e=>{e.preventDefault();predict();});
-    form.addEventListener('input',()=>{++generation; clearResult();});
-    form.addEventListener('submit',e=>{e.preventDefault();predict();});
-    byId('reveal').addEventListener('click',()=>{if(result) {revealed = !revealed; render();}});
-    byId('live-time').value = '16:20';
-    const scores = Object.entries(options.test_mae);
-    const max = Math.ceil(Math.max(...scores.map(([,v])=>v)) / 5) * 5;
-    for (const [label,v] of scores) {
-      const row = document.createElement('div');
-      row.className = label === options.model_name ? 'metric selected' : 'metric';
-      row.innerHTML = `<span></span><div class="track"><div class="bar" style="width:${100*v/max}%"></div></div><strong>${v.toFixed(2)}</strong>`;
-      row.firstChild.textContent = label; byId('metrics').append(row);
-    }
-    byId('test-period').textContent = options.date_min + ' ~ ' + options.date_max + ' · ' + options.test_n.toLocaleString('ko-KR') + '건';
-    byId('split-summary').textContent = '세 반기의 검증 MAE로 모델을 선택하고, 2025년 7월 이전 자료로 다시 학습했습니다.';
-    byId('source-window').textContent = options.source.rows.toLocaleString('ko-KR') + '개 원본 관측 · ' + options.source.firstUtc.slice(0,7) + ' ~ ' + options.source.lastUtc.slice(0,7);
-    renderHeatmap();
-    new ResizeObserver(drawChart).observe(byId('forecast-chart'));
-    preset(options.presets[0]);
+      byId('demo-pills').append(btn);
+    });
+
+    byId('replay-form').addEventListener('submit', e => {
+      e.preventDefault();
+      runReplay(rDate.value, rTime.value, -1);
+      e.target.closest('details').open = false;
+    });
+    byId('reveal-btn').addEventListener('click', () => {
+      if (resultKind !== 'replay' || !result) return;
+      revealed = !revealed;
+      render();
+    });
+
+    runReplay('2026-06-30', '16:20', 0);
   }
-  api('options').then(data => {options = data; setup();})
-    .catch(() => {byId('load-error').hidden = false;});
+
+  api('options')
+    .then(data => { options = data; setup(); })
+    .catch(() => { byId('load-error').hidden = false; });
 })();
