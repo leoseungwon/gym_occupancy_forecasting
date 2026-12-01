@@ -193,9 +193,14 @@
   function show(data) {
     sweepIdx = -1;
     cmpIdx = -1;
-    el('audit-mode').textContent = data.mode === 'local'
-      ? '즉시 재현 · 검증 결과'
-      : data.llm_used ? `${data.llm_used} · ${data.mode}` : '오프라인 결과';
+    const allBlocked = (data.steps || []).length > 0 && (data.steps || []).every(s => s.guardrail_status === 'BLOCKED');
+    let modeText = '오프라인 결과';
+    if (data.mode === 'local') modeText = '즉시 재현 · 검증 결과';
+    else if (data.mode === 'llm') modeText = '실시간 LLM · 수치 검증 완료';
+    else if (data.mode === 'scope_notice') modeText = '실시간 LLM · 입력 범위 안내';
+    else if (allBlocked) modeText = '안전장치 작동 · 차단 완료';
+    else if (data.llm_used) modeText = '실시간 실행 · 도구 계산 요약';
+    el('audit-mode').textContent = modeText;
     el('audit-answer').textContent = data.answer;
     renderVisual(data);
 

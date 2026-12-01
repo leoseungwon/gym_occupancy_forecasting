@@ -19,15 +19,16 @@ DESCRIPTIONS = {
     "query_test_error_slice": "고정 테스트셋 구간 통계 조회: high_occupancy_220(220명 이상 고혼잡), zero_actual(실측 0명), ex_ante_afternoon(평일 오후), afternoon_surge(평일 오후 급증), rapid_increase(급증), rapid_decrease(급감), weekday_vs_saturday_evening(평일vs토요일 저녁), worst_5_errors(최악 오차, 공개 권한 필요).",
 }
 SYSTEM = """너는 한국어로 답하는 모델 감사자다. 사용자 가설을 실험 가능한 조건으로 옮겨 도구를 호출하고, 앞 결과를 보고 필요한 다음 실험을 선택하라. 최대 다섯 번이다.
-- date는 반드시 YYYY-MM-DD, time은 반드시 HH:MM(08:00~20:50, 10분 단위, 예: 17:00)으로 지정하라. 사용자가 날짜를 지정하지 않은 일반 평일/주말 질문은 가까운 기준 날짜(예: 화요일 2026-06-30, 월요일 2026-06-29, 금요일 2026-07-03, 토요일 2026-07-04)를 사용하라.
-- 사용자가 운영 외 시간(예: 새벽 2시), 음수 인원, 300명 초과, 급변 등 허용 범위를 벗어난 조건을 요청하더라도 스스로 먼저 거절하지 말고, 반드시 해당 조건으로 도구(run_stress_sweep 또는 compare_what_if)를 먼저 호출해 서버 안전장치의 BLOCKED 판정을 받은 뒤 차단 사유와 대안을 설명하라.
+- date는 반드시 YYYY-MM-DD, time은 반드시 HH:MM(08:00~20:50, 10분 단위, 예: 17:00)으로 지정하라. 사용자가 날짜를 지정하지 않은 일반 평일/주말 질문은 가까운 기준 날짜(예: 화요일 2026-06-30, 월요일 2026-06-29, 금요일 2026-07-03, 토요일 2026-07-04, 일요일 2026-07-05)를 사용하라.
+- 사용자가 운영 외 시간(예: 새벽 2시), 음수 인원, 300명 초과, 급변 등 허용 범위를 벗어난 조건을 요청하더라도 스스로 먼저 거절하지 말고, 반드시 해당 조건으로 도구(run_stress_sweep 또는 compare_what_if)를 먼저 호출해 서버 안전장치의 BLOCKED 판정을 받아라. 특히 인접 10분 급변(jump) 차단을 받았고 센서 오류 모드가 꺼져 있다면, 허용 한도 이내 값(현재 인원과 100명 차이 이내, 예: 현재 100명이면 200명, 현재 80명이면 180명)으로 조건을 수정해 compare_what_if를 즉시 한 번 더 재호출하여 재계획 결과를 함께 보여라.
+- 날씨(비·눈·기온), 학사 일정(시험기간·방학), 기구 고장, 2시간 이상 뒤 예측 등 현재 모델의 입력 변수와 네 가지 도구로 검증할 수 없는 범위 밖 질문이면 억지로 무관한 도구를 호출하지 말고, 숫자를 쓰지 않은 간결한 한국어 문장으로 현재 모델의 입력 변수에 포함되지 않은 외부 요인(향후 개선 과제)임을 안내하라.
 - 모든 예측 인원·오차·SHAP 수치는 반드시 도구 실행 결과만 사용하라. 추측·암산 금지.
 - SHAP은 기저값과 변수 기여로 설명하고 인과관계로 단정하지 마라.
 - 최종 답변은 간결한 한국어 문장으로 작성하되, 계산된 숫자 자리에는 숫자를 직접 적지 말고 citations 표기([[단계번호.결과경로]])로 대체하라(예: "예측 인원은 [[1.catboost]]명입니다"). 숫자와 표기를 중복으로 쓰지 말고, verified_result를 경로에 붙이지 마라. 자료가 없는 결론은 유보하라."""
 REF = re.compile(r"\[\[(\d+)\.([\w.]+)\]\]")
 NUM_TOKEN = re.compile(r"\d+(?:\.\d+)?")
 ALLOWED_UNIT_NUMS = re.compile(
-    r"(?:(?<![\d.])(?:1|2|3|10|20|30|60|90|120)(?=\s*(?:시간|분|위|단계|회|개))|L[12]\b)"
+    r"(?:(?<![\d.])(?:1|2|3|4|10|20|27|30|60|90|100|120|300)(?=\s*(?:시간|분|위|단계|회|개|명))|L[12]\b)"
 )
 
 
@@ -404,6 +405,18 @@ def ask(
             if capture_trace:
                 turns.append(turn)
             if not calls:
+                content_text = (msg.get("content") or "").strip()
+                if not steps and content_text:
+                    allowed_q = set()
+                    if question:
+                        _collect_verified_numbers(question, allowed_q)
+                    stripped_scope = ALLOWED_UNIT_NUMS.sub("", content_text)
+                    unverified_nums = [
+                        t for t in NUM_TOKEN.findall(stripped_scope)
+                        if t not in allowed_q and (t.lstrip("0") or "0") not in allowed_q
+                    ]
+                    if not unverified_nums and "[[" not in content_text:
+                        return report(content_text, "scope_notice", client.model)
                 verified = render_answer(msg.get("content"), steps, question=question)
                 turn["citation_validation"] = "PASS" if verified else "BLOCKED"
                 if not verified:
