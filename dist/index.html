@@ -108,8 +108,8 @@
           <p class="sub-text">배포 전 모델의 요일 비선형성, 고혼잡 한계, 센서 민감도 및 안전장치를 점검합니다</p>
         </div>
         <div class="seg-switch" role="group" aria-label="실행 방식">
-          <button type="button" id="exec-local" aria-pressed="true">즉시 재현</button>
-          <button type="button" id="exec-llm" aria-pressed="false">실시간 LLM</button>
+          <button type="button" id="exec-local" aria-pressed="false">즉시 재현</button>
+          <button type="button" id="exec-llm" aria-pressed="true">실시간 LLM</button>
         </div>
       </div>
 
@@ -117,10 +117,12 @@
 
       <form id="audit-form" class="card prompt-card">
         <label for="audit-question" class="sr-only">자유 가설 질문</label>
-        <input id="audit-question" type="text" maxlength="2000" required placeholder="검증하려는 가설을 입력하세요">
-        <div class="prompt-right">
-          <label class="chk"><input id="audit-glitch" type="checkbox"> 센서 오류 허용</label>
-          <label class="chk"><input id="audit-reveal" type="checkbox"> 실측 공개 허용</label>
+        <textarea id="audit-question" rows="3" maxlength="2000" required placeholder="검증하려는 가설이나 조건을 자유롭게 입력하세요"></textarea>
+        <div class="prompt-footer">
+          <div class="prompt-checks">
+            <label class="chk"><input id="audit-glitch" type="checkbox"> 센서 오류 허용</label>
+            <label class="chk"><input id="audit-reveal" type="checkbox"> 실측 공개 허용</label>
+          </div>
           <button type="submit" class="btn-blue btn-sm">실시간 실행</button>
         </div>
       </form>

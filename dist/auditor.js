@@ -29,8 +29,10 @@
     }
   ];
 
-  let execMode = 'local';
-  let activeId = 'ceiling';
+  const DEFAULT_QUESTION = '2026년 6월 30일 16시 20분 예측 이유 알려줘';
+
+  let execMode = 'llm';
+  let activeId = '';
   let initialized = false;
   let sweepIdx = -1;
   let cmpIdx = -1;
@@ -53,6 +55,83 @@
     execMode = mode;
     el('exec-local').setAttribute('aria-pressed', String(mode === 'local'));
     el('exec-llm').setAttribute('aria-pressed', String(mode === 'llm'));
+  }
+
+  const SLICE_NAMES = {
+    high_occupancy_220: '고혼잡 (220명 이상)',
+    zero_actual: '실측 0명 구간',
+    ex_ante_afternoon: '평일 오후 (15~17시)',
+    afternoon_surge: '평일 오후 급증 (+30~40명)',
+    rapid_increase: '1시간 급증 (+30명 이상)',
+    rapid_decrease: '1시간 급감 (-30명 이상)',
+    worst_5_errors: '최대 오차 상위 5건',
+    weekday_vs_saturday_evening: '평일 vs 토요일 저녁'
+  };
+
+  function weekdayKr(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(`${dateStr}T12:00:00Z`);
+    if (Number.isNaN(d.getTime())) return '';
+    return ['일', '월', '화', '수', '목', '금', '토'][d.getUTCDay()];
+  }
+
+  function scenarioShort(s) {
+    if (!s) return '';
+    const parts = [];
+    const wd = weekdayKr(s.date);
+    if (wd && s.time) parts.push(`${wd} ${s.time}`);
+    else if (s.time) parts.push(s.time);
+    if (s.current_count != null) parts.push(`${s.current_count}명`);
+    return parts.join(' · ');
+  }
+
+  function compareTabLabels(compares) {
+    const base = compares.map((s, idx) => {
+      const cur = s.arguments?.scenario_a?.current_count;
+      return cur != null ? `기준 ${cur}명` : `사례 ${idx + 1}`;
+    });
+    if (new Set(base).size === base.length) return base;
+    const detailed = compares.map((s, idx) => {
+      const a = s.arguments?.scenario_a;
+      const b = s.arguments?.scenario_b;
+      const wdA = weekdayKr(a?.date), wdB = weekdayKr(b?.date);
+      const curA = a?.current_count, curB = b?.current_count;
+      if (wdA && wdB && wdA === wdB && curA != null && curB != null && curA !== curB) {
+        return `${wdA}요일 (${curA}→${curB}명)`;
+      }
+      if (wdA && wdB && wdA !== wdB) {
+        return `${wdA} vs ${wdB}${a?.time ? ' ' + a.time : ''}`;
+      }
+      if (a?.time && b?.time && a.time !== b.time) {
+        return `${a.time} vs ${b.time}`;
+      }
+      return scenarioShort(a) || `사례 ${idx + 1}`;
+    });
+    if (new Set(detailed).size === detailed.length) return detailed;
+    return detailed.map((label, idx) => `${idx + 1}. ${label}`);
+  }
+
+  function renderShapBars(container, heading, items) {
+    if (!items?.length) return;
+    const wrap = node('div', '', 'shap-list');
+    wrap.append(node('p', heading, 'shap-head'));
+    const maxAbs = Math.max(...items.map(c => Math.abs(c.value)), 0.01);
+    for (const c of items) {
+      const item = node('div', '', 'shap-item');
+      const axis = node('div', '', 'shap-bar-wrap');
+      const left = node('div', '', 'shap-left'), right = node('div', '', 'shap-right');
+      const bar = node('i', '');
+      bar.style.width = `${(100 * Math.abs(c.value) / maxAbs).toFixed(1)}%`;
+      if (c.value < 0) left.append(bar); else right.append(bar);
+      axis.append(left, right);
+      item.append(
+        node('span', c.label, 'shap-name'),
+        axis,
+        node('span', `${c.value >= 0 ? '+' : ''}${c.value.toFixed(2)}`, `shap-num ${c.value < 0 ? 'neg' : 'pos'}`)
+      );
+      wrap.append(item);
+    }
+    container.append(wrap);
   }
 
   function renderSweep(container, step, sliceStep) {
@@ -82,7 +161,7 @@
     }
     container.append(list);
 
-    if (sliceStep?.verified_result) {
+    if (sliceStep?.verified_result && sliceStep.arguments?.slice_name === 'high_occupancy_220') {
       const s = sliceStep.verified_result;
       container.append(node('p', `실제 테스트 220명 이상 ${s.n}건 중 ${s.underpredicted}건 모두 과소 예측 (평균 오차 ${s.catboost_mae.toFixed(1)}명)`, 'callout-red'));
     }
@@ -90,39 +169,90 @@
 
   function renderCompare(container, step) {
     const v = step.verified_result;
+    const descA = scenarioShort(step.arguments?.scenario_a);
+    const descB = scenarioShort(step.arguments?.scenario_b);
     const pair = node('div', '', 'ab-pair');
     const a = node('div', '', 'ab-box');
-    a.append(node('span', '조건 A'), node('strong', `${v.a.catboost.toFixed(1)}명`), node('small', `선형회귀 ${v.a.linear.toFixed(1)}명`));
+    a.append(node('span', descA ? `조건 A · ${descA}` : '조건 A'), node('strong', `${v.a.catboost.toFixed(1)}명`), node('small', `선형회귀 ${v.a.linear.toFixed(1)}명`));
     const b = node('div', '', 'ab-box');
-    b.append(node('span', '조건 B'), node('strong', `${v.b.catboost.toFixed(1)}명`), node('small', `선형회귀 ${v.b.linear.toFixed(1)}명`));
+    b.append(node('span', descB ? `조건 B · ${descB}` : '조건 B'), node('strong', `${v.b.catboost.toFixed(1)}명`), node('small', `선형회귀 ${v.b.linear.toFixed(1)}명`));
     pair.append(a, b);
     container.append(
       pair,
       node('div', `예측 차이 (B − A) · CatBoost ${v.delta_catboost >= 0 ? '+' : ''}${v.delta_catboost.toFixed(2)}명 / 선형회귀 ${v.delta_linear >= 0 ? '+' : ''}${v.delta_linear.toFixed(2)}명`, 'delta-strip')
     );
 
-    const changes = v.shap_changes || [];
-    if (changes.length) {
-      const wrap = node('div', '', 'shap-list');
-      wrap.append(node('p', '주요 SHAP 기여도 변화 (B − A)', 'shap-head'));
-      const maxAbs = Math.max(...changes.map(c => Math.abs(c.value)), 0.01);
-      for (const c of changes) {
-        const item = node('div', '', 'shap-item');
-        const axis = node('div', '', 'shap-bar-wrap');
-        const left = node('div', '', 'shap-left'), right = node('div', '', 'shap-right');
-        const bar = node('i', '');
-        bar.style.width = `${(100 * Math.abs(c.value) / maxAbs).toFixed(1)}%`;
-        if (c.value < 0) left.append(bar); else right.append(bar);
-        axis.append(left, right);
-        item.append(
-          node('span', c.label, 'shap-name'),
-          axis,
-          node('span', `${c.value >= 0 ? '+' : ''}${c.value.toFixed(2)}`, `shap-num ${c.value < 0 ? 'neg' : 'pos'}`)
-        );
-        wrap.append(item);
-      }
-      container.append(wrap);
+    renderShapBars(container, '주요 SHAP 기여도 변화 (B − A)', v.shap_changes || []);
+  }
+
+  function renderReplay(container, step) {
+    const v = step.verified_result;
+    const pair = node('div', '', 'ab-pair');
+    const left = node('div', '', 'ab-box');
+    left.append(
+      node('span', 'CatBoost L1 예측'),
+      node('strong', `${v.catboost.toFixed(1)}명`),
+      node('small', `기준 관측 ${v.current_count != null ? v.current_count.toFixed(0) + '명 · ' : ''}SHAP 기저값 ${v.base_value.toFixed(1)}명`)
+    );
+    const right = node('div', '', 'ab-box');
+    if (v.actual_count != null) {
+      right.append(
+        node('span', '1시간 뒤 실제'),
+        node('strong', `${v.actual_count.toFixed(0)}명`),
+        node('small', `모델 오차 ${v.model_error.toFixed(2)}명 · 유지 오차 ${v.persistence_error.toFixed(2)}명`)
+      );
+    } else {
+      right.append(
+        node('span', '선형회귀 예측'),
+        node('strong', `${v.linear.toFixed(1)}명`),
+        node('small', '블라인드 감사 · 실측 비공개')
+      );
     }
+    pair.append(left, right);
+    container.append(pair);
+
+    const items = [...(v.top_positive || []), ...(v.top_negative || [])]
+      .sort((x, y) => Math.abs(y.value) - Math.abs(x.value))
+      .slice(0, 6);
+    renderShapBars(container, '주요 SHAP 변수 기여도 (기저값 대비)', items);
+  }
+
+  function renderSlice(container, step) {
+    const v = step.verified_result;
+    const sliceKey = step.arguments?.slice_name;
+    const rows = v.weekday && v.saturday
+      ? [['평일 저녁', v.weekday], ['토요일 저녁', v.saturday]]
+      : [[SLICE_NAMES[sliceKey] || '선택 구간', v]];
+
+    const legend = node('div', '', 'sweep-legend');
+    const s1 = node('span', ''); s1.append(node('i', ''), 'CatBoost L1 MAE');
+    const s2 = node('span', ''); s2.append(node('i', '', 'lin'), '현재 인원 유지 MAE');
+    legend.append(s1, s2);
+    container.append(legend);
+
+    const maxV = Math.max(...rows.flatMap(([, g]) => [g.catboost_mae, g.persistence_mae]), 1);
+    const list = node('div', '', 'sweep-rows');
+    for (const [label, g] of rows) {
+      const row = node('div', '', g.catboost_mae > g.persistence_mae ? 'sweep-row sat' : 'sweep-row');
+      const bars = node('div', '', 'sweep-bars');
+      const t1 = node('div', '', 'sweep-track'), f1 = node('div', '', 'sweep-fill');
+      f1.style.width = `${(100 * g.catboost_mae / maxV).toFixed(1)}%`; t1.append(f1);
+      const t2 = node('div', '', 'sweep-track'), f2 = node('div', '', 'sweep-fill lin');
+      f2.style.width = `${(100 * g.persistence_mae / maxV).toFixed(1)}%`; t2.append(f2);
+      bars.append(t1, t2);
+
+      const vals = node('div', '', 'sweep-vals');
+      vals.append(node('strong', `CatBoost ${g.catboost_mae.toFixed(1)}명`), node('span', `유지 ${g.persistence_mae.toFixed(1)}명`));
+      row.append(node('span', label, 'sweep-in'), bars, vals);
+      list.append(row);
+    }
+    container.append(list);
+
+    const summary = rows.map(([label, g]) =>
+      `${label} ${g.n.toLocaleString('ko-KR')}건 · 과소 예측 ${g.underpredicted.toLocaleString('ko-KR')}건`
+    ).join(' / ');
+    const isWarning = rows.some(([, g]) => g.n > 0 && g.underpredicted === g.n);
+    container.append(node('p', summary, isWarning ? 'callout-red' : 'delta-strip'));
   }
 
   function renderSteps(container, steps) {
@@ -150,6 +280,8 @@
 
     const sweeps = steps.filter(s => s.verified_result?.points?.length);
     const compares = steps.filter(s => s.verified_result?.delta_catboost != null);
+    const replays = steps.filter(s => s.verified_result?.base_value != null && s.verified_result?.delta_catboost == null);
+    const slices = steps.filter(s => s.verified_result && (s.verified_result.catboost_mae != null || (s.verified_result.weekday && s.verified_result.saturday)));
     const hasBlocked = steps.some(s => s.guardrail_status === 'BLOCKED');
 
     if (hasBlocked) renderSteps(visual, steps);
@@ -175,10 +307,10 @@
     if (compares.length) {
       if (cmpIdx < 0 || cmpIdx >= compares.length) cmpIdx = compares.length - 1;
       if (compares.length > 1) {
+        const labels = compareTabLabels(compares);
         const tabs = node('div', '', 'sub-tabs');
         compares.forEach((s, idx) => {
-          const cur = s.arguments?.scenario_a?.current_count;
-          const b = node('button', cur != null ? `기준 ${cur}명` : `사례 ${idx + 1}`);
+          const b = node('button', labels[idx]);
           b.type = 'button';
           b.setAttribute('aria-pressed', String(idx === cmpIdx));
           b.onclick = () => { cmpIdx = idx; renderVisual(data); };
@@ -187,6 +319,14 @@
         visual.append(tabs);
       }
       renderCompare(visual, compares[cmpIdx]);
+      return;
+    }
+
+    if (replays.length) {
+      renderReplay(visual, replays[replays.length - 1]);
+    }
+    if (slices.length) {
+      renderSlice(visual, slices[slices.length - 1]);
     }
   }
 
@@ -201,7 +341,7 @@
     else if (allBlocked) modeText = '안전장치 작동 · 차단 완료';
     else if (data.llm_used) modeText = '실시간 실행 · 도구 계산 요약';
     el('audit-mode').textContent = modeText;
-    el('audit-answer').textContent = data.answer;
+    el('audit-answer').textContent = (data.answer || '').replace(/\*\*/g, '');
     renderVisual(data);
 
     const trace = el('audit-trace');
@@ -262,11 +402,11 @@
   }
 
   function init() {
-    PRESETS.forEach((p, idx) => {
+    PRESETS.forEach(p => {
       const btn = node('button', p.label);
       btn.type = 'button';
       btn.dataset.id = p.id;
-      btn.setAttribute('aria-pressed', String(idx === 0));
+      btn.setAttribute('aria-pressed', 'false');
       btn.addEventListener('click', () => {
         markPreset(p.id);
         el('audit-question').value = p.question;
@@ -277,8 +417,15 @@
       });
       el('audit-presets').append(btn);
     });
-    el('audit-question').value = PRESETS[0].question;
+    setExecMode('llm');
+    el('audit-question').value = DEFAULT_QUESTION;
     el('audit-question').addEventListener('input', () => markPreset(''));
+    el('audit-question').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        el('audit-form').requestSubmit();
+      }
+    });
     el('exec-local').addEventListener('click', () => setExecMode('local'));
     el('exec-llm').addEventListener('click', () => setExecMode('llm'));
     el('audit-form').addEventListener('submit', e => { e.preventDefault(); runLive(); });
@@ -286,7 +433,8 @@
     window.addEventListener('gym:tab', e => {
       if (e.detail === 'tab-audit' && !initialized) {
         initialized = true;
-        runLocal(activeId);
+        el('audit-mode').textContent = '실시간 LLM 대기';
+        el('audit-answer').textContent = '질문을 확인한 뒤 오른쪽 [실시간 실행] 버튼을 눌러주세요.';
       }
     });
   }

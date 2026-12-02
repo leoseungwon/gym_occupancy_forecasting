@@ -24,7 +24,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
 p, h1, h2, h3, dl { margin: 0; }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
@@ -297,16 +297,22 @@ h2 { font-size: 1.08rem; font-weight: 780; letter-spacing: -0.025em; }
 }
 
 .prompt-card {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  padding: 14px 18px;
+  display: grid; gap: 12px;
+  padding: 18px 20px;
 }
-.prompt-card input[type="text"] {
-  flex: 1 1 320px; height: 42px; padding: 0 14px;
-  border: 1px solid var(--line); border-radius: 11px;
+.prompt-card textarea {
+  width: 100%; min-height: 86px; padding: 12px 14px;
+  font-size: 0.95rem; line-height: 1.55;
+  border: 1px solid var(--line); border-radius: 12px;
   background: var(--surface-sub); color: var(--ink);
+  resize: vertical;
 }
-.prompt-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.chk { display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; color: var(--muted); font-weight: 600; cursor: pointer; }
+.prompt-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+.prompt-checks { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--muted); font-weight: 600; cursor: pointer; }
 
 .admin-grid {
   display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
